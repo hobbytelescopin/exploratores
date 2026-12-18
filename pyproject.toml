@@ -1,0 +1,16 @@
+[project]
+name = "exploratores"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "asdf>=6.0.0",
+    "astropy>=8.0.3",
+    "astroquery>=0.4.12",
+    "photutils>=3.1.1",
+    "roman-datamodels>=1.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

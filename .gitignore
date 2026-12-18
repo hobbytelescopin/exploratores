@@ -221,3 +221,44 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# Exploratores: never commit data or secrets (CLAUDE.md rule 8)
+# ---------------------------------------------------------------
+
+# Astronomy data: Roman images (ASDF), FITS, catalogs (Parquet), common arrays
+*.asdf
+*.fits
+*.fit
+*.fts
+*.fits.gz
+*.fits.fz
+*.parquet
+*.h5
+*.hdf5
+*.npy
+*.npz
+
+# Local data folders (bulk cutouts, downloads, caches)
+data/
+cutouts/
+outputs/
+.astropy/
+astropy_cache/
+
+# Secrets: environment files, API keys, credentials
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+*secret*
+*credentials*
+*api_key*
+*apikey*
+.netrc
+
+# Claude Code local settings (personal, may hold tokens)
+.claude/settings.local.json

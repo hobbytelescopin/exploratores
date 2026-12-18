@@ -1,0 +1,29 @@
+---
+description: Close an Exploratores work session with the standard wrap-up. Run only when the owner types /session-end.
+disable-model-invocation: true
+---
+
+# Session end
+
+1. Run the test suite, if one exists, and report what passed and failed.
+2. Give the owner a short summary:
+   - The goal, and whether its "done when" was met.
+   - What changed, file by file, in plain language.
+   - What the owner learned, in two or three bullets.
+   - What is verified and what is still assumed.
+3. Add any decisions made this session to `docs/decisions.md`: date, decision, reason.
+4. Append an entry to `docs/session-log.md` (create it if needed):
+
+   ```
+   ## YYYY-MM-DD
+   Goal:
+   Outcome:
+   Changes:
+   Open questions:
+   Parking lot:
+   Suggested next goal:
+   ```
+
+5. Ask the owner two quiz questions on the session's main concept.
+6. Draft a three-to-five-line note for the owner's build log (used for future videos): what happened, one thing that went wrong or surprised us, and one prompting lesson.
+7. Show the proposed commit message, and commit and push only after the owner approves.

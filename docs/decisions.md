@@ -1,0 +1,29 @@
+# Decision log
+
+Newest first. Each entry: date, decision, reason, and anything still open.
+
+## 2026-12-18
+
+### Repo layout confirmed
+- **Decision:** Keep the current layout: `CLAUDE.md` at the repo root, the brief at `docs/project-brief.md`, and skills in `.claude/skills/`.
+- **Reason:** It already matches the planned layout in `CLAUDE.md`, so nothing needed to move.
+
+### Python environment: uv with Python 3.12
+- **Decision:** Use [uv](https://docs.astral.sh/uv/) (installed with winget) to manage Python and packages. Pin Python 3.12 in `.python-version`. Declare dependencies in `pyproject.toml` and commit the exact versions in `uv.lock`.
+- **Reason:** One tool installs Python, creates the project environment (`.venv/`) and locks versions, so results can be traced to exact software versions (brief, verification item 6). It runs natively on Windows and needs no admin rights or WSL.
+- **Packages:** roman_datamodels, asdf, astropy, astroquery, photutils; pytest for tests.
+- **Open:** Check the Python version and package versions in the Roman Research Nexus, and align the local pins where it matters.
+
+### Environment smoke test
+- **Decision:** `tests/test_environment.py` checks the Python version and that every required package imports.
+- **Reason:** "Tests before done" (rule 2). A broken install should fail in a 5-second test, not halfway through a pipeline run.
+
+### Git identity: GitHub noreply address
+- **Decision:** Author commits with GitHub's private noreply address, not a personal email.
+- **Reason:** Keeps the personal email out of the history, which matters if the repo goes public (milestone M4).
+- **Open:** The two existing commits (`05cb831`, `1a1aab6`, made on the GitHub website) carry the personal email. Decide before going public whether to rewrite them.
+
+### .gitignore: data and secrets
+- **Decision:** Ignore astronomy data files (`*.asdf`, FITS variants, `*.parquet`, HDF5, NumPy arrays), local data folders (`data/`, `cutouts/`, `outputs/`), `.env*` files except `.env.example`, key and credential files, and `.claude/settings.local.json`.
+- **Reason:** Rule 8: never commit data or secrets. API keys live only in environment variables (brief, risks table).
+- **Open:** Small reference values for tests (`tests/reference_values/`) may later need a narrow exception. Add one deliberately when it comes up.

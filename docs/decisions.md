@@ -21,7 +21,12 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 ### Git identity: GitHub noreply address
 - **Decision:** Author commits with GitHub's private noreply address, not a personal email.
 - **Reason:** Keeps the personal email out of the history, which matters if the repo goes public (milestone M4).
-- **Open:** The two existing commits (`05cb831`, `1a1aab6`, made on the GitHub website) carry the personal email. Decide before going public whether to rewrite them.
+- **Identity:** name `hobbytelescopin`, email `370584738+hobbytelescopin@users.noreply.github.com` (set in the global Git config). The account was renamed from `cadenspeakman-cpu`; it is one account.
+
+### History rewritten to remove the personal email
+- **Decision:** Rewrite the two starter commits (made on the GitHub website, authored with the personal email) to use the noreply address, and force-push.
+- **Reason:** Cheapest now, while the repo has only three commits and no other copies. Doing it after going public would leave the email in forks and caches.
+- **How:** `git rebase --root` with `--amend --author`, which keeps the original dates and messages. The file contents were verified identical before and after (same tree hash). Pushed with `--force-with-lease`. New hashes: `bae8bcf`, `7d97dbf`, `3b5b702`.
 
 ### .gitignore: data and secrets
 - **Decision:** Ignore astronomy data files (`*.asdf`, FITS variants, `*.parquet`, HDF5, NumPy arrays), local data folders (`data/`, `cutouts/`, `outputs/`), `.env*` files except `.env.example`, key and credential files, and `.claude/settings.local.json`.

@@ -4,6 +4,11 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### No quiz questions; plain-English session summary instead
+- **Decision:** Drop the two quiz questions after teaching and at session end. `/session-end` now writes a plain-English, step-by-step summary of everything done in the session, saved in `docs/session-log.md`.
+- **Reason:** The owner's choice: a written summary they can reread is a better learning tool for them than quizzes.
+- **Changed:** `docs/owner-profile.md` (playbook rule 5), `.claude/skills/session-start/SKILL.md`, `.claude/skills/session-end/SKILL.md`.
+
 ### Fornax A known-answer data: program 1060, four filters
 - **Decision:** Use the program 1060 L3 skycell mosaics (and their L4 catalogs) in F062, F146, F158 and F213 for the Phase 1 known-answer test. No backup galaxy needed.
 - **Reason:** A MAST query found that program 1060 is the only Roman data covering NGC 1316. It is public and part of STScI's recommended Dataset F. Its four filters match NASA's published Fornax A image. Details and links: `docs/roman-data-notes.md`.

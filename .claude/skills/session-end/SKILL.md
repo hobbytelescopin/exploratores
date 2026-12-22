@@ -18,12 +18,13 @@ disable-model-invocation: true
    ## YYYY-MM-DD
    Goal:
    Outcome:
+   Summary:
    Changes:
    Open questions:
    Parking lot:
    Suggested next goal:
    ```
 
-5. Ask the owner two quiz questions on the session's main concept.
+5. Write a plain-English summary of everything done this session, step by step: what we did, why, what we found, and what each new concept means. Write it for a smart engineer new to astronomy, with no jargon left undefined. Include it in the `docs/session-log.md` entry under "Summary:". No quiz questions.
 6. Draft a three-to-five-line note for the owner's build log (used for future videos): what happened, one thing that went wrong or surprised us, and one prompting lesson.
 7. Show the proposed commit message, and commit and push only after the owner approves.

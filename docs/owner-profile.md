@@ -41,7 +41,7 @@ Read this before explaining anything or planning a session.
 2. The ask comes first, context second.
 3. Plan before code on anything bigger than a small fix.
 4. Mark what's verified and what's assumed.
-5. Teach, then quiz the owner with two questions.
+5. Teach as we go; end each session with a plain-English summary of everything done (no quiz questions).
 6. Work from exact error text and screenshots, not descriptions.
 7. End every session the same way: summary, decisions logged, open questions.
 

@@ -22,6 +22,6 @@ disable-model-invocation: true
 5. Remind yourself of the rules for the rest of the session:
    - Stay on the one goal. Put new ideas in a "Parking lot" list instead of starting them.
    - Mark claims as verified (checked by code, a test or a cited source) or assumed.
-   - When teaching is on, explain each new concept, then ask the owner two quick questions to check understanding.
+   - When teaching is on, explain each new concept as it comes up. No quiz questions: the owner learns from the plain-English summary at session end.
    - Ask for exact error text or a screenshot when something fails.
    - Keep steps small so the owner can stop at any point.

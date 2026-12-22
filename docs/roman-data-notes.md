@@ -1,0 +1,60 @@
+# Roman data notes
+
+Facts about Roman data we rely on. Each fact is marked:
+- **Verified (source):** stated by a cited STScI/NASA page.
+- **Verified (query):** printed by code that ran against MAST. The query is described at the end of each section.
+- **Assumed:** not yet checked.
+
+---
+
+## Fornax A (NGC 1316): which data to use
+
+*Checked 2026-12-22.*
+
+### Answer
+
+Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are public prompt products in MAST and on AWS S3.
+
+### Details
+
+| Fact | Status |
+|---|---|
+| Public commissioning data has been in MAST since 2026-12-08. No exclusive access period. | Verified (source: [data access FAQ](https://roman-docs.stsci.edu/roman-news-hub/roman-data-access-faq), [Accessing WFI data](https://roman-docs.stsci.edu/data-handbook/accessing-wfi-data)) |
+| NGC 1316 is one of three targets of recommended **Dataset F, "WFI First Look Observations"** (PIDs 1059, 1060, 1061; targets Gum 31, Abell 3128, NGC 1316). The dataset as a whole uses F062–F213 and the grism. | Verified (source: [Roman commissioning datasets](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets)) |
+| Every Roman data row within 0.3° of NGC 1316 is from **program 1060** (category COM, title "CAR 169.2: Mosaics and Dithers - BOXGAP9 and SUB4/2, Imaging"). Access: PUBLIC. | Verified (query) |
+| Filters covering NGC 1316: **F062, F146, F158, F213** only. These are the same four filters as [NASA's Fornax A image](https://science.nasa.gov/asset/roman/fornax-a/) (Blue F062, Green F158, Red F213, Luminosity F146). The other filters in Dataset F were not used on this target. | Verified (query + source) |
+| Visits started between 2026-11-10 15:15 and 23:38 UTC, one observation per filter (F213 = obs 1, F062 = obs 2, F158 = obs 3, F146 = obs 4). | Verified (query) |
+| Maximum per-pixel exposure in the L3 mosaics: F062 3.61 h, F213 2.04 h, F146 and F158 1.80 h each. | Verified (query) |
+| L3 skycells: 5000 × 5000 px, 0.0550″/px, 4.58′ on a side. 70 distinct skycells lie within 0.3° of NGC 1316, each available in all 4 filters. | Verified (query) |
+| NGC 1316's centre is only 0.41′ from the north edge of its skycell (`052m38x64y60`). The galaxy and its shells span **many skycells**, so cutouts must combine neighbouring skycells. | Verified (query) |
+| The companion NGC 1317 is 6.29′ from NGC 1316 and is also covered by program 1060. | Verified (query) |
+| The NASA press image may include "additional non-recommended datasets." Our files may not reproduce it exactly. | Verified (source: FAQ) |
+| The 0.3° search radius covers the shells. | **Assumed.** Check the shell extents against the literature before making cutouts. |
+
+### Files and links
+
+**File set** for each skycell and filter (example: the skycell holding the galaxy centre, in F158):
+
+| File | Level | Size (bytes) | S3 location |
+|---|---|---|---|
+| `r01060_p_v01001001003001_052m38x64y60_f158_coadd.asdf` | L3 mosaic | 507,255,930 | `.../roman/public/1060/L3/` |
+| `..._f158_cat.parquet` | L4 catalog | 1,257,091 | `.../roman/public/1060/L4/` |
+| `..._f158_segm.asdf` | L4 segmentation map | 100,966,976 | `.../roman/public/1060/L4/` |
+| `..._f158_asn.json`, `_preview.png`, `_thumb.png` | L3 extras | small | `.../roman/public/1060/L3/` |
+
+**File name pattern:**
+- Subset ID: `v010010010NN001`, where `NN` is the observation number: 01 = F213, 02 = F062, 03 = F158, 04 = F146.
+- Skycell names near the centre: `052m38x63y60`, `052m38x63y61`, `052m38x64y60`, `052m38x64y61`, `052m38x65y60`.
+
+**Links:**
+- S3 bucket: `stpubdata`, region us-east-1, prefix `roman/public/1060/`. Example URL: <https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1060/L3/r01060_p_v01001001003001_052m38x64y60_f158_preview.png>. Verified (query: `get_cloud_uri_map`).
+- MAST WFI search form: <https://mast.stsci.edu/search/ui/#/roman_wfi>. Search for program 1060.
+
+### Gotchas found
+
+- **`productLevel` holds a list.** It's a comma-separated string such as `"1, 2, 4"`, not a single number. Filter on `dataset_category` instead (`detector` = one exposure, `skycell` = one L3 mosaic tile).
+- **`pixel_scale` is in degrees.** The column description says arcsec/pixel, but the value is 1.527e-5. The skycell's footprint polygon confirms degrees: the sides are 4.58′ = 5000 × 0.0550″.
+- **Name lookup:** `SkyCoord.from_name` (CDS Sesame) timed out. `MastMissions.resolve_object` works.
+- **Query tool:** astroquery 0.4.12, `MastMissions(mission="roman")`.
+
+**How the query was run:** a cone search `query_region` with a 0.3° radius around NGC 1316, which MAST resolves to RA 50.67412°, Dec −37.20820°, on 2026-12-22. It returned 1610 rows: 1330 detector rows and 280 skycell rows. Metadata only; nothing was downloaded.

@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, decision, reason, and anything still open.
 
+## 2026-12-22
+
+### Fornax A known-answer data: program 1060, four filters
+- **Decision:** Use the program 1060 L3 skycell mosaics (and their L4 catalogs) in F062, F146, F158 and F213 for the Phase 1 known-answer test. No backup galaxy needed.
+- **Reason:** A MAST query found that program 1060 is the only Roman data covering NGC 1316. It is public and part of STScI's recommended Dataset F. Its four filters match NASA's published Fornax A image. Details and links: `docs/roman-data-notes.md`.
+- **Open:** NGC 1316 lies across many 4.58′ skycells, so cutouts must combine neighbours. Check the published shell extents to confirm which skycells we need.
+
 ## 2026-12-18
 
 ### Repo layout confirmed

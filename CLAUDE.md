@@ -80,6 +80,7 @@ src/exploratores/
   background.py
   artifacts.py              edge masks and edge-jump meter
   qc.py                     quality history on fixed tiles
+  wide.py                   shrinks a wide field to one small file; runs in the Nexus
   scoring.py
   crossmatch.py
   review.py     AI review prompts and calls

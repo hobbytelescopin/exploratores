@@ -1,0 +1,178 @@
+"""Make a small, wide map of a large galaxy by shrinking each tile as it streams.
+
+Full mosaics of a wide field are many gigabytes, so this is meant to run in the
+Roman Research Nexus, next to the data. It fetches one tile at a time, averages
+it down (40 x 40 pixels become one, about 2.2 arcsec), and throws the full tile
+away. The result is one file of a few megabytes to download and analyse.
+
+    PYTHONPATH=src python -m exploratores.wide
+
+It can be stopped and started again: finished tiles are kept and skipped.
+"""
+
+from __future__ import annotations
+
+import argparse
+import time
+import warnings
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import astropy.units as u
+import numpy as np
+from astropy.coordinates import SkyCoord
+
+from exploratores.access import find_skycell_coadds, open_coadd
+from exploratores.artifacts import exposure_footprints
+from exploratores.background import BackgroundSolution, solve_field
+
+BLOCK = 40  # must divide both the tile size (5000) and the tile spacing (4800)
+FORNAX_A = SkyCoord(50.67412, -37.20820, unit="deg")
+LAYERS = ("data", "correction", "edge", "count")
+
+
+def shrink_tile(pixels: np.ndarray, context: np.ndarray, correction_for) -> dict[str, np.ndarray]:
+    """Average one tile down to a small map per layer.
+
+    data: median brightness as delivered. correction: amount to ADD to remove
+    tile seams. edge: 1 where an exposure's outline crosses. count: number of
+    exposures. ``correction_for`` turns a context array into a correction map.
+    """
+    ny, nx = (s // BLOCK for s in pixels.shape)
+
+    def blocks(a: np.ndarray, size: int) -> np.ndarray:
+        return a[: ny * size, : nx * size].reshape(ny, size, nx, size).transpose(0, 2, 1, 3).reshape(ny, nx, -1)
+
+    # Exposure outlines are huge, so every fourth pixel of the context is plenty.
+    context = context[:, 2::4, 2::4]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # blocks with no data give NaN, as intended
+        data = np.nanmedian(blocks(pixels, BLOCK), axis=2)
+        correction = np.nanmean(blocks(correction_for(context), BLOCK // 4), axis=2)
+
+    maps = exposure_footprints(context, BLOCK // 4)
+    edge = np.zeros((ny, nx), dtype=bool)
+    down, across = (maps[:, 1:] != maps[:, :-1]).any(axis=0), (maps[:, :, 1:] != maps[:, :, :-1]).any(axis=0)
+    edge[1:] |= down
+    edge[:-1] |= down
+    edge[:, 1:] |= across
+    edge[:, :-1] |= across
+    return {"data": data.astype(np.float32), "correction": correction.astype(np.float32),
+            "edge": edge.astype(np.float32), "count": maps.sum(axis=0).astype(np.float32)}
+
+
+def assemble(tiles: list[dict]) -> dict:
+    """Place shrunken tiles on one map, and measure how well neighbours agree.
+
+    Each tile is a dict with the LAYERS plus x0 and y0, its position on the
+    pixel grid shared by all tiles.
+    """
+    x_min, y_min = min(t["x0"] for t in tiles), min(t["y0"] for t in tiles)
+    for t in tiles:
+        if (t["x0"] - x_min) % BLOCK or (t["y0"] - y_min) % BLOCK:
+            raise ValueError(f"Tiles are not spaced by a whole number of {BLOCK}-pixel blocks")
+    place = [((t["y0"] - y_min) // BLOCK, (t["x0"] - x_min) // BLOCK) for t in tiles]
+    ny = max(r + t["data"].shape[0] for (r, _), t in zip(place, tiles))
+    nx = max(c + t["data"].shape[1] for (_, c), t in zip(place, tiles))
+    out = {layer: np.full((ny, nx), np.nan, dtype=np.float32) for layer in LAYERS}
+    owner = np.full((ny, nx), -1)
+
+    before, after = [], []
+    for i, ((r, c), tile) in enumerate(zip(place, tiles)):
+        window = (slice(r, r + tile["data"].shape[0]), slice(c, c + tile["data"].shape[1]))
+        shared = owner[window] >= 0
+        for j in np.unique(owner[window][shared]):
+            both = owner[window] == j
+            raw = out["data"][window][both] - tile["data"][both]
+            fixed = raw + out["correction"][window][both] - tile["correction"][both]
+            if np.isfinite(raw).sum() >= 100:  # skip pairs that only touch at a corner
+                before.append(float(np.nanmedian(raw)))
+                after.append(float(np.nanmedian(fixed)))
+        fill = ~shared & np.isfinite(tile["data"])
+        for layer in LAYERS:
+            out[layer][window][fill] = tile[layer][fill]
+        owner[window][fill] = i
+    # Mark joins between tiles as edges too.
+    for a, b in ((np.s_[1:, :], np.s_[:-1, :]), (np.s_[:, 1:], np.s_[:, :-1])):
+        join = (owner[a] != owner[b]) & (owner[a] >= 0) & (owner[b] >= 0)
+        out["edge"][a][join] = out["edge"][b][join] = 1
+    return {**out, "x0": x_min, "y0": y_min, "seams_before": np.array(before), "seams_after": np.array(after)}
+
+
+def _with_retries(action, tries: int = 5):
+    for attempt in range(tries):
+        try:
+            return action()
+        except Exception:  # the archive now and then fails for a moment
+            if attempt == tries - 1:
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
+def _process(name: str, solution: BackgroundSolution, folder: Path) -> None:
+    path = folder / f"{name}.npz"
+    if path.exists():
+        return
+    with open_coadd(name) as model:
+        grid = model.meta.wcsinfo
+        info = {k: float(grid[k]) for k in ("x_ref", "y_ref", "ra_ref", "dec_ref", "pixel_scale_ref")}
+        version = str(model.meta.calibration_software_version)
+        pixels, context = np.array(model["data"]), np.array(model["context"])
+    small = shrink_tile(pixels, context, lambda c: solution.correction(name, c))
+    partial = path.with_suffix(".partial.npz")
+    np.savez_compressed(partial, **small, **info, calibration=version, n_negative=int((pixels < 0).sum()),
+                        x0=int(np.floor(-info["x_ref"])), y0=int(np.floor(-info["y_ref"])))
+    partial.replace(path)
+
+
+def make_map(center: SkyCoord, filters: list[str], radius: u.Quantity, out: Path, workers: int = 3) -> Path:
+    work = out / "wide_tiles"
+    work.mkdir(parents=True, exist_ok=True)
+    result: dict = {"center": [center.ra.deg, center.dec.deg], "block": BLOCK}
+    for name in filters:
+        start = time.time()
+        rows = _with_retries(lambda: find_skycell_coadds(center, name, radius))
+        names = [str(n) for n in rows["fileSetName"]]
+        print(f"{name}: {len(names)} tiles. Reading background records first...", flush=True)
+        solution = _with_retries(lambda: solve_field(center, name, work / f"background_{name}.json"))
+        # Tiles on a neighbouring pixel grid can't be joined without resampling: leave them out.
+        region = max({n.split("x")[0] for n in names}, key=[n.split("x")[0] for n in names].count)
+        skipped = [n for n in names if n.split("x")[0] != region]
+        names = [n for n in names if n.split("x")[0] == region and n in solution.tiles]
+        with ThreadPoolExecutor(workers) as pool:
+            jobs = [pool.submit(_with_retries, lambda n=n: _process(n, solution, work)) for n in names]
+            for done, job in enumerate(as_completed(jobs), 1):
+                job.result()
+                if done % 5 == 0 or done == len(jobs):
+                    print(f"  {done}/{len(jobs)} tiles, {time.time() - start:.0f} s", flush=True)
+        tiles = [dict(np.load(work / f"{n}.npz")) for n in names]
+        joined = assemble([{**t, "x0": int(t["x0"]), "y0": int(t["y0"])} for t in tiles])
+        for key, value in joined.items():
+            result[f"{name}_{key}"] = value
+        for key in ("ra_ref", "dec_ref", "pixel_scale_ref"):
+            result[f"{name}_{key}"] = float(tiles[0][key])
+        result[f"{name}_n_negative"] = sum(int(t["n_negative"]) for t in tiles)
+        result[f"{name}_tiles"], result[f"{name}_skipped"] = np.array(names), np.array(skipped)
+        result[f"{name}_calibration"] = np.array(sorted({str(t["calibration"]) for t in tiles}))
+        print(f"  worst seam: {np.abs(joined['seams_before']).max():.5f} before, "
+              f"{np.abs(joined['seams_after']).max():.5f} after correction (MJy/sr); "
+              f"{len(skipped)} tiles skipped (other pixel grid)", flush=True)
+    path = out / "fornax_wide.npz"
+    np.savez_compressed(path, **result)
+    return path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Shrink the Fornax A field to one small file.")
+    parser.add_argument("--filters", nargs="+", default=["F146", "F158", "F062"])
+    parser.add_argument("--radius", type=float, default=13.0, help="arcminutes")
+    parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--out", type=Path, default=Path("outputs"))
+    args = parser.parse_args()
+    warnings.filterwarnings("ignore")
+    path = make_map(FORNAX_A, args.filters, args.radius * u.arcmin, args.out, args.workers)
+    print(f"\nDONE. Download this file: {path} ({path.stat().st_size / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    main()

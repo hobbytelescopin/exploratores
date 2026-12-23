@@ -4,6 +4,11 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-23
 
+### Wide maps are made in the Nexus and analysed locally
+- **Decision:** `python -m exploratores.wide` streams tiles in the Nexus, averages each one down 40 x 40, and writes one small file to download. Analysis happens on the PC.
+- **Reason:** L1, L2 and the sharp boundaries lie 5′ to 10′ from the centre. Covering them, with some margin, takes 40 tiles per filter, about 4 GB each. The features are arcminutes across, so 2.2″ pixels lose nothing we need.
+- **Filters:** F146, F158 and F062 first. F213 has the largest edge jumps, so it is left out for now.
+
 ### After the pause: flag edges, track quality, return to M2
 - **Decision (owner):** Keep the tile correction as an option with a safeguard. Park the detector-edge and slope corrections and watch STScI's calibration. Mark edges in every cutout and distrust features that lie along them. Chart quality over time. Return to M2.
 - **Built:**

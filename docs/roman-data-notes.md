@@ -105,3 +105,18 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 | Each L3 file's `context` array records which exposures went into each pixel (typically 12 of 44 in the centre tile). | Verified (file) |
 
 **Why it matters for M2:** the faintest known loops are about 29 to 30 mag/arcsec² in visible light (g and r bands). F158 is infrared, so the two aren't directly comparable, but seams of 27 to 29 are a serious source of false straight edges. Faint-light work needs a plan for them.
+
+## Running times: home PC and Nexus
+
+*Measured 2026-12-23, shrinking F146 tiles with `exploratores.wide`. Home PC: i5-9600K (6 cores), 32 GB RAM.*
+
+| Where | Workers | Seconds per tile | Network | CPU in use | Peak memory |
+|---|---|---|---|---|---|
+| Nexus | 3 | 2.9 | not measured | not measured | not measured |
+| PC | 1 | 9.3 | 100 Mbit/s | 19% | 0.9 GB |
+| PC | 3 | 3.9 to 4.5 | 234 Mbit/s | 29% | 2.2 GB |
+| PC, larger pieces per request | 6 | 3.5 | 364 Mbit/s | 40% | 2.5 GB |
+
+- **The PC is limited by the download, not the hardware.** With 6 workers the CPU was 40% busy and memory use was small. The GPU isn't used by this job.
+- The Nexus time comes from the progress lines of one run (tiles 5 to 30), so it is approximate.
+- A full run of 120 tiles moves about 12 GB.

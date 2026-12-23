@@ -4,6 +4,12 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-23
 
+### Each wide run ends in one self-explaining file
+- **Decision:** `exploratores.wide` writes one dated zip with the map, a preview picture, a README explaining every array, and `run.json` with settings, code version, calibration, seam results and timings.
+- **Reason:** The owner had to download a file and also copy terminal text by hand. Now one file carries everything, and an old run can still be understood later.
+- **Proposed, awaiting the owner's decision:** run jobs of up to about 15 GB on the PC instead of the Nexus. Timings are close (about 3.5 to 4.5 s per tile against 2.9), and it removes the hand-off. The Nexus stays the place for bigger jobs. This would relax the rule in `CLAUDE.md` that anything touching large data runs in the Nexus.
+- **Hardware:** no case for an upgrade from this workload; the download is the limit (`docs/roman-data-notes.md`).
+
 ### Wide maps are made in the Nexus and analysed locally
 - **Decision:** `python -m exploratores.wide` streams tiles in the Nexus, averages each one down 40 x 40, and writes one small file to download. Analysis happens on the PC.
 - **Reason:** L1, L2 and the sharp boundaries lie 5′ to 10′ from the centre. Covering them, with some margin, takes 40 tiles per filter, about 4 GB each. The features are arcminutes across, so 2.2″ pixels lose nothing we need.

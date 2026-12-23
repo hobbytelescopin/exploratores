@@ -88,3 +88,17 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 | 58 pixels are below −1 MJy/sr (lowest about −3453), and some weights are negative, including around NGC 1316's core. Neither is physical. Treat the core as unreliable until the cause is known. | Verified (values); cause **open** |
 | 927 pixels have no data (NaN); the same number have zero weight. | Verified (query) |
 | The brightest point of NGC 1316 in F158 is 1.1″ from the position MAST's name lookup gives. | Verified (computed); cause **open**. Check the image's coordinates against stars with well-known positions. |
+
+## Joining tiles, and the seams between them
+
+*Checked 2026-12-22 on the four F158 tiles around NGC 1316's core.*
+
+| Fact | Status |
+|---|---|
+| The four tiles share one pixel grid (same reference point, scale and rotation). Neighbours are offset by exactly 4800 pixels and overlap by 200, so they join without resampling. | Verified (headers). Tiles from other parts of the sky can be on another grid; `cutouts.py` refuses to join those. |
+| **The sky background is not subtracted** in L3 `data`. The header lists `subtracted: False`, method `match`, and an outer tile has a median of 0.247 MJy/sr. Negative pixels are therefore suspect. | Verified (header and values) |
+| Tiles disagree slightly in background level where they overlap. The median step is 0.0003 to 0.0024 MJy/sr, equal to about 29.4 to 27.0 AB mag/arcsec². | Verified (computed) |
+| The step changes along the seam, by up to 0.002 MJy/sr, so one constant per tile won't fully remove it. | Verified (computed) |
+| The seams come from each tile's background being matched separately. | **Assumed**; fits the evidence, not tested |
+
+**Why it matters for M2:** the faintest known loops are about 29 to 30 mag/arcsec² in visible light (g and r bands). F158 is infrared, so the two aren't directly comparable, but seams of 27 to 29 are a serious source of false straight edges. Faint-light work needs a plan for them.

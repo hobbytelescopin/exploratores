@@ -1,0 +1,201 @@
+"""Cut small images out of Roman L3 mosaics, joining neighbouring tiles.
+
+Concept and worked example: ``notebooks/learn/01_sky_coordinates_and_cutouts.ipynb``.
+
+Tiles from the same part of the sky share one pixel grid, so joining them is an
+exact shift: no resampling, and no pixel value is changed. Their background
+levels can differ slightly, though, which leaves faint steps ("seams") where
+tiles meet. Each cutout measures and reports its seams so they are not mistaken
+for real features.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+
+import astropy.units as u
+import numpy as np
+from astropy.coordinates import SkyCoord
+from astropy.wcs import WCS
+from astroquery.mast import MastMissions
+
+from exploratores.access import find_skycell_coadds, open_coadd, parse_product_name
+
+# What defines a pixel grid. Tiles must agree on all of these to be joined.
+_GRID_KEYS = ("projection", "ra_ref", "dec_ref", "pixel_scale_ref", "rotation_matrix")
+
+
+@dataclass
+class Tile:
+    """One array of one mosaic, plus the header values that place it on the sky."""
+
+    name: str
+    pixels: np.ndarray  # indexed [y, x]
+    info: dict  # the _GRID_KEYS plus x_ref, y_ref
+
+    @property
+    def x0(self) -> int:
+        """Column of this tile's first pixel, on the grid shared by its neighbours."""
+        return int(np.floor(-self.info["x_ref"]))
+
+    @property
+    def y0(self) -> int:
+        return int(np.floor(-self.info["y_ref"]))
+
+
+@dataclass
+class Seam:
+    """Brightness step between two tiles, measured on the sky they share."""
+
+    tiles: tuple[str, str]
+    step: float  # median of (first - second), in the units of the image
+    varies: float  # how much the step changes along the seam (max - min)
+
+
+@dataclass
+class Cutout:
+    pixels: np.ndarray  # indexed [y, x]; NaN where there is no data
+    wcs: WCS  # sky address of every pixel
+    tiles: list[str]  # source files, for traceability
+    seams: list[Seam]
+    missing_fraction: float
+    n_negative: int  # the sky is not subtracted in L3 "data", so these are suspect
+
+
+def load_tile(file_set_name: str, array: str = "data", cache_dir: str | Path | None = None) -> Tile:
+    """Load one full array ("data", "err" or "weight") of a mosaic.
+
+    This fetches about 100 MB. With ``cache_dir`` set, a local copy is kept and
+    reused. Keep that folder out of Git.
+    """
+    path = Path(cache_dir) / f"{file_set_name}_{array}.npz" if cache_dir else None
+    if path and path.exists():
+        with np.load(path) as saved:
+            return Tile(file_set_name, saved["pixels"], json.loads(str(saved["info"])))
+
+    with open_coadd(file_set_name) as model:
+        header = model.meta.wcsinfo
+        info = {k: header[k] for k in (*_GRID_KEYS, "x_ref", "y_ref")}
+        info["rotation_matrix"] = [list(row) for row in info["rotation_matrix"]]
+        pixels = np.array(model[array])
+
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Write under a temporary name first, so a crash can't leave half a file.
+        partial = path.with_name(f"{path.stem}.{os.getpid()}.partial.npz")
+        np.savez(partial, pixels=pixels, info=json.dumps(info))
+        partial.replace(path)
+    return Tile(file_set_name, pixels, info)
+
+
+def _grid_wcs(info: dict, x_corner: int, y_corner: int) -> WCS:
+    """WCS for an image whose first pixel is at (x_corner, y_corner) on the shared grid."""
+    if info["projection"] != "TAN":
+        raise ValueError(f"Unsupported projection: {info['projection']}")
+    x_ref = info["x_ref"] + np.floor(-info["x_ref"]) - x_corner
+    y_ref = info["y_ref"] + np.floor(-info["y_ref"]) - y_corner
+    wcs = WCS(naxis=2)
+    wcs.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+    wcs.wcs.crval = [info["ra_ref"], info["dec_ref"]]
+    wcs.wcs.crpix = [x_ref + 1, y_ref + 1]  # this standard counts from 1, like MATLAB
+    wcs.wcs.cd = np.array(info["rotation_matrix"]) * info["pixel_scale_ref"]
+    return wcs
+
+
+def _measure_seam(a: Tile, b: Tile, segments: int = 10) -> Seam | None:
+    """Compare two tiles where they overlap. None if they don't share any data."""
+    x0, y0 = max(a.x0, b.x0), max(a.y0, b.y0)
+    x1 = min(a.x0 + a.pixels.shape[1], b.x0 + b.pixels.shape[1])
+    y1 = min(a.y0 + a.pixels.shape[0], b.y0 + b.pixels.shape[0])
+    if x1 <= x0 or y1 <= y0:
+        return None
+    diff = (
+        a.pixels[y0 - a.y0 : y1 - a.y0, x0 - a.x0 : x1 - a.x0]
+        - b.pixels[y0 - b.y0 : y1 - b.y0, x0 - b.x0 : x1 - b.x0]
+    )
+    if not np.isfinite(diff).any():
+        return None
+    long_axis = int(np.argmax(diff.shape))
+    parts = [p for p in np.array_split(diff, segments, axis=long_axis) if np.isfinite(p).any()]
+    medians = [np.nanmedian(p) for p in parts]
+    return Seam((a.name, b.name), float(np.nanmedian(diff)), float(max(medians) - min(medians)))
+
+
+def cutout_from_tiles(tiles: list[Tile], center: SkyCoord, size: u.Quantity) -> Cutout:
+    """Square cutout centred on ``center``, taken from tiles that share a grid.
+
+    Where tiles overlap, the first tile in the list is used, and later ones
+    only fill pixels it doesn't have. Pixels no tile covers are NaN.
+    """
+    if not tiles:
+        raise ValueError("No tiles given")
+    first = tiles[0].info
+    for tile in tiles[1:]:
+        if any(not np.allclose(tile.info[k], first[k], rtol=0, atol=1e-10)
+               for k in _GRID_KEYS if k != "projection") or tile.info["projection"] != first["projection"]:
+            raise ValueError(f"{tile.name} is on a different pixel grid from {tiles[0].name}; "
+                             "joining them would need resampling")
+
+    n = round((size / (first["pixel_scale_ref"] * u.deg)).to_value(u.dimensionless_unscaled))
+    if n < 1:
+        raise ValueError(f"Cutout size {size} is smaller than one pixel")
+    cx, cy = _grid_wcs(first, 0, 0).world_to_pixel(center)
+    left, bottom = round(float(cx)) - n // 2, round(float(cy)) - n // 2
+
+    out = np.full((n, n), np.nan, dtype=np.float32)
+    used = []
+    for tile in tiles:
+        ny, nx = tile.pixels.shape
+        x0, x1 = max(left, tile.x0), min(left + n, tile.x0 + nx)
+        y0, y1 = max(bottom, tile.y0), min(bottom + n, tile.y0 + ny)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        # "target" is a view into "out" (not a copy, unlike MATLAB), so filling it fills "out".
+        target = out[y0 - bottom : y1 - bottom, x0 - left : x1 - left]
+        source = tile.pixels[y0 - tile.y0 : y1 - tile.y0, x0 - tile.x0 : x1 - tile.x0]
+        fill = np.isnan(target) & np.isfinite(source)
+        if fill.any():
+            target[fill] = source[fill]
+            used.append(tile)
+
+    seams = [_measure_seam(a, b) for i, a in enumerate(used) for b in used[i + 1 :]]
+    return Cutout(
+        pixels=out,
+        wcs=_grid_wcs(first, left, bottom),
+        tiles=[t.name for t in used],
+        seams=[s for s in seams if s is not None],
+        missing_fraction=float(np.isnan(out).mean()),
+        n_negative=int((out < 0).sum()),
+    )
+
+
+def make_cutout(
+    target: str | SkyCoord,
+    optical_element: str,
+    size: u.Quantity,
+    array: str = "data",
+    cache_dir: str | Path | None = None,
+) -> Cutout:
+    """Find the tiles around a target, load them, and return one joined cutout.
+
+    ``target`` is a name MAST can resolve ("NGC 1316") or a SkyCoord. Each tile
+    is a download of about 100 MB, so set ``cache_dir`` when repeating work.
+    """
+    center = target if isinstance(target, SkyCoord) else MastMissions(mission="roman").resolve_object(target)
+    # A circle through the corners of the square catches every tile it touches.
+    rows = find_skycell_coadds(center, optical_element, radius=size / np.sqrt(2) + 1 * u.arcsec)
+    names = [str(n) for n in rows["fileSetName"]]
+    if not names:
+        raise ValueError(f"No {optical_element} mosaics cover {center.to_string('decimal')}")
+    repeated = [k for k, n in Counter(parse_product_name(f"{n}_coadd.asdf")["skycell"] for n in names).items() if n > 1]
+    if repeated:
+        raise ValueError(f"More than one {optical_element} mosaic for skycell(s) {repeated}; "
+                         "choose the tiles and call cutout_from_tiles")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        tiles = list(pool.map(lambda n: load_tile(n, array, cache_dir), names))
+    return cutout_from_tiles(tiles, center, size)

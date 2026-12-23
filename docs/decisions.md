@@ -4,6 +4,11 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### Cutouts join tiles without changing pixel values; seams are reported
+- **Decision:** `src/exploratores/cutouts.py` joins neighbouring tiles by an exact shift and leaves every pixel value as delivered. Each cutout reports the brightness step at every seam, the fraction of missing pixels and the number of negative pixels. It refuses to join tiles on different grids, or to choose between two mosaics of the same tile.
+- **Reason:** The tiles share a grid, so resampling isn't needed. Correcting the seams would hide a real limit of the data (rule 5), and a single constant per tile doesn't fix them.
+- **Open:** How to handle seams when looking for the faint loops. Options include modelling the background per tile, or rebuilding a larger mosaic from the L2 images.
+
 ### M2 pass criteria approved
 - **Decision:** Three tiers, listed in `docs/ngc1316-known-features.md`: the bright inner features must be found, the faint loops within about 20′ should be, and L5 is a stretch goal. NGC 1317 must show no tidal features.
 - **Reason:** Set before seeing results, so the bar can't drift to fit them. The owner expects to refine them as results come in; log each change with its reason.

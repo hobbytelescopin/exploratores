@@ -38,8 +38,13 @@ Oldest first, so it reads as a story.
 
 **Question: what are we even trying to learn from this image?** Asked after a break, and a good reset. The answer: nothing new about Fornax A. It's a calibration target with a known answer, like testing a sensor on something already measured.
 
+**First picture from our own code:** the core of Fornax A, joined from four tiles that meet almost on top of it.
+
+**A turning point: the joins between tiles may be brighter than what we're hunting.** Each tile's background is a hair different. The steps are invisible in a normal picture, but comparable to or brighter than the faintest loops. Finding faint features may turn out to be mostly a background problem.
+
 **Mistakes worth telling:**
 - The AI wrote that faint features were "1000 to 2500 times fainter" than the sky. Running the arithmetic gave 630 to 1600.
 - The AI said streaming fetches only the pixels you touch. The files turned out to be compressed in blocks of about 100 MB, so one pixel costs the whole block.
+- The AI's teaching notebook said the sky glow had been subtracted. The file's own records said it hadn't.
 
-**Lesson about working with agents:** "every number comes from code or a citation" keeps paying for itself. Both mistakes surfaced because something was run instead of trusted.
+**Lesson about working with agents:** "every number comes from code or a citation" keeps paying for itself. These mistakes surfaced because something was run instead of trusted.

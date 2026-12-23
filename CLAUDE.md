@@ -76,6 +76,7 @@ notebooks/
 src/exploratores/
   access.py     data discovery and streaming
   cutouts.py
+  background.py
   artifacts.py
   scoring.py
   crossmatch.py

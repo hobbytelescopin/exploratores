@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, decision, reason, and anything still open.
 
+## 2026-12-23
+
+### Seams plan approved; steps inside tiles need their own fix
+- **Decision:** Treat the steps between tiles and the steps inside tiles as two problems. `src/exploratores/background.py` holds the measuring tools; no image is changed yet.
+- **Reason:** The header levels explain the steps between tiles almost perfectly, but don't remove the larger ones along detector edges near the galaxy.
+- **Open:** Whether to solve the inside steps from the pixels or rebuild the mosaic from L2 exposures in the Nexus.
+
 ## 2026-12-22
 
 ### Figures must be readable without telling red from green

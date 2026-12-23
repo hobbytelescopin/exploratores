@@ -1,6 +1,30 @@
 # Plan: background steps between and inside tiles
 
-*Proposed 2026-12-22. Not started; needs the owner's OK.*
+*Approved 2026-12-22. Steps 1 and 2 done 2026-12-23. No image has been changed yet.*
+
+## Where we are
+
+There are **two** problems, and they need different fixes. Measured on the four tiles around NGC 1316's core, in units of 0.0001 MJy/sr (the target is 1):
+
+**A. Steps between tiles: understood, and fixable from the headers.** The header levels, applied pixel by pixel, predict the steps almost exactly.
+
+| Filter | Largest median step | Worst 250-pixel segment left after prediction |
+|---|---|---|
+| F062 | 39 | 1.3 |
+| F146 | 38 | 0.9 |
+| F158 | 24 | 0.6 |
+| F213 | 261 | 0.8 |
+
+Three filters meet the target. F062 just misses it at one tile edge.
+
+**B. Steps inside tiles: real, larger, and not fixed by step 2.**
+- The straight diagonal edges in the colour maps follow the outlines of individual exposures. Following 6 of them gives colour steps 3 to 5 times larger than control lines placed where no outline runs.
+- The steps shrink where the galaxy is brighter, so they are mostly a fixed amount of light (background), not a fixed percentage (detector sensitivity). A small percentage part can't be ruled out.
+- The worst is about 0.08 mag in F062−F158, at a brightness of 0.12 to 0.22 MJy/sr. That equals about 25.3 mag/arcsec² if it is all in F158, or 26.3 if it is all in F062. We don't yet know which filter it comes from.
+- Giving each exposure one agreed level barely changes these steps.
+- In six F158 tiles farther out, a fit for the same kind of step did no better than a deliberately wrong control. So the problem may be worst near the galaxy, perhaps because its light confuses the archive's matching (**assumed**, not tested).
+
+**What this changes:** step 3 below fixes A only. For B, the levels must come from the pixels themselves: either solve for each exposure's offset from the steps along its edges, or go to the fallback and rebuild from the L2 exposures, modelling the galaxy at the same time.
 
 ## Problem
 

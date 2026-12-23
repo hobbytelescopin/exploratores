@@ -54,3 +54,11 @@ Oldest first, so it reads as a story.
 - The AI's teaching notebook said the sky glow had been subtracted. The file's own records said it hadn't.
 
 **Lesson about working with agents:** "every number comes from code or a citation" keeps paying for itself. These mistakes surfaced because something was run instead of trusted.
+
+## December 23: one problem turns out to be two
+
+**The seams between tiles cracked open neatly.** Numbers sitting in the file headers predict them almost perfectly, down to less than 1% of the worst one.
+
+**Then the control experiments earned their keep.** The first two tests for steps inside the tiles proved nothing: a deliberately wrong version did just as well. Only the third, following each edge and watching how the step changed with brightness, gave an answer. The steps inside the tiles are real, they are bigger, and the neat fix doesn't touch them.
+
+**Lesson about working with agents:** ask for the control, not just the result. "It improved the fit" sounded convincing until the wrong answer improved it too.

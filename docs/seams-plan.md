@@ -2,6 +2,8 @@
 
 *Approved 2026-12-22. Problem A fixed 2026-12-23. Problems B and C are open.*
 
+**Paused 2026-12-23** to assess whether B and C are worth doing now. See `docs/decisions.md`.
+
 ## Status
 
 | Problem | State |

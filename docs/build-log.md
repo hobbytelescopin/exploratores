@@ -68,3 +68,9 @@ Oldest first, so it reads as a story.
 **The first seam disappears.** In the notebook, the worst one drops from 0.026 to 0.00002, using only the archive's own records. The first version of the picture didn't show it, though: the numbers were right and the caption claimed something nobody could see. Always look at the figure.
 
 **Fix one thing, uncover another.** The correction went into the pipeline and passed every test, including a planted fake loop. Then a before-and-after picture showed something no test had looked for: a gentle slope across the whole image. Making all the tiles agree with their neighbours lets tiny errors add up over distance, like a long survey line drifting. Sharp steps became soft hills.
+
+**We stopped to ask whether we were on the right road.** The owner noticed we were getting deep into correcting what are probably calibration errors, and asked two things: will this still help when the telescope's calibration improves, and is it worth it?
+
+The first answer was reassuring. The fix we built reads the archive's own records, so it fades to nothing if those become consistent. The second was a correction to the AI's course. It had been about to spend two more rounds perfecting one enormous galaxy, when the real targets are small ones where most of this matters far less. The better idea was cheaper: don't fix every line, just know where the lines are and distrust anything that sits on one.
+
+**Lesson about working with agents:** an agent will happily keep solving the problem in front of it. Someone has to ask whether it's still the right problem.

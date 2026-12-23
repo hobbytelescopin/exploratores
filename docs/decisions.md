@@ -4,6 +4,20 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-23
 
+### Pause to assess the pipeline
+- **Decision:** The owner paused development to ask whether the image corrections are worth it, and whether they still make sense as Roman's calibration improves. No code was changed.
+- **What we checked:**
+  - *Does the tile correction step aside if the archive improves?* Yes. It is worked out from each file's own records. Given consistent records, it shrinks from as much as 0.12 MJy/sr for a single exposure to effectively zero.
+  - *Do these lines matter for small galaxies?* Tile edges hardly do: no 11″ cutout needs two tiles, and 14% of 30″ cutouts do. Detector edges are common: 31% of 11″ cutouts and 63% of 30″ cutouts contain one, measured in F158 around Fornax A. The deep fields will be observed differently, so these numbers may change.
+- **Assessment:** Measuring the lines was needed, because they could pass for real features. The tile correction is cheap and adapts by itself. Correcting detector edges and broad slopes would cost much more, mainly helps the faint loops of one very large galaxy, and may be overtaken by better calibration.
+- **Recommended path (awaiting the owner's decision):**
+  1. Keep the tile correction as an option. Add a safeguard that rejects it if it makes the seams worse.
+  2. Park the detector-edge and broad-slope corrections.
+  3. Flag detector edges in every cutout instead, so a feature lying along one is treated as suspect.
+  4. Go back to M2: test the "must find" features on Fornax A.
+- **Reopen the parked work if:** an edge or slope stops a "must find" feature from being tested; edges cause many false candidates in the deep fields; or we decide the faint loops are worth it for their own sake.
+- **Standing rule proposed:** never store a calibration number as a constant. Measure it from the data each time, so newer data gets newer values.
+
 ### Seam correction built, off by default
 - **Decision:** `make_cutout(background=...)` removes the steps between tiles, using one agreed level per exposure solved across the whole field. It is off unless asked for. Each corrected cutout holds the amount added, so the original pixels can be recovered.
 - **Reason:** It cuts the steps from as much as 0.03 MJy/sr to about 0.0001 or less, and can't absorb a faint feature because it never looks at the pixels. It stays off by default because it makes broad slopes larger in F062 and F213.

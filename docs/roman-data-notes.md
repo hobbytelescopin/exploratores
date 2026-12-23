@@ -76,3 +76,15 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 | The F158 mosaic has `coadd_info.exposure_time` = 5001 s, but `max_exposure_time` = 6489 s. The first is presumably typical, the second the deepest pixel. | Meaning **assumed**; check the Roman docs before using either for noise estimates |
 | The Nexus uses a "Roman Research Nexus {version}" kernel with Roman software preinstalled, and home directories persist. How to install our own package there isn't documented on the pages read. | Verified (source: [Nexus page](https://roman-docs.stsci.edu/data-handbook/roman-research-nexus)); install method **open** |
 | The tutorial says astroquery 0.4.12 cannot stream the Parquet catalogs, and the Nexus uses a newer beta astroquery. | Per the tutorial; **not yet tested** by us |
+
+### Correction: reading pixels fetches whole arrays
+
+*Checked 2026-12-22 on the F158 tile `052m38x64y60`.*
+
+| Fact | Status |
+|---|---|
+| Each pixel array is stored as one lz4-compressed block. `data`, `err` and `weight` are about 100 MB each, so reading any pixel fetches the whole array. Only the metadata is cheap (about 5 MB). An earlier note implied small regions were cheap to read; they aren't. | Verified (file's block headers) |
+| Streaming one full array to a home PC took 9 to 11 s, with three running at once. | Verified (measured) |
+| 58 pixels are below −1 MJy/sr (lowest about −3453), and some weights are negative, including around NGC 1316's core. Neither is physical. Treat the core as unreliable until the cause is known. | Verified (values); cause **open** |
+| 927 pixels have no data (NaN); the same number have zero weight. | Verified (query) |
+| The brightest point of NGC 1316 in F158 is 1.1″ from the position MAST's name lookup gives. | Verified (computed); cause **open**. Check the image's coordinates against stars with well-known positions. |

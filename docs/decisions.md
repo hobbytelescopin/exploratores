@@ -4,10 +4,22 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### M2 pass criteria approved
+- **Decision:** Three tiers, listed in `docs/ngc1316-known-features.md`: the bright inner features must be found, the faint loops within about 20′ should be, and L5 is a stretch goal. NGC 1317 must show no tidal features.
+- **Reason:** Set before seeing results, so the bar can't drift to fit them. The owner expects to refine them as results come in; log each change with its reason.
+
+### Informal build log started
+- **Decision:** Keep `docs/build-log.md` as the high-level story of the project, updated at a loose cadence, usually at session end.
+- **Reason:** The owner wants a record of the big questions and architecture ideas for sharing later. The brief mentioned a build log, but no file existed.
+- **Open:** Add notes from the original planning chat, which Claude Code can't see.
+
+### Notebook tools added
+- **Decision:** A `notebooks` dependency group holds matplotlib, JupyterLab and the tools to run notebooks. Teaching notebooks are committed with their outputs so they can be read on GitHub.
+
 ### Scaling vision recorded; built later
 - **Decision:** Aim for parallel Python workers for search and image processing, and layers of specialist AI agents for review and narrative. Recorded in `docs/architecture.md`, with a short version in `CLAUDE.md`. For now, only write stage functions that handle one tile or one candidate at a time.
 - **Reason:** The owner wants the project to scale. Parallelizing an unproven pipeline would only multiply its errors, so M2 comes before parallel workers and the gold test set comes before AI review agents.
-- **Open:** The candidate record's format, to be defined from what M2 needs. The three-tier M2 pass criterion in `docs/ngc1316-known-features.md` is still a proposal.
+- **Open:** The candidate record's format, to be defined from what M2 needs. The M2 pass criteria were approved later the same day (see above).
 
 ### Local Python moved from 3.12 to 3.13 to match the Nexus
 - **Decision:** Pin Python 3.13 in `.python-version`, `requires-python = ">=3.13"` in `pyproject.toml`, and assert 3.13 in `tests/test_environment.py`. The local interpreter is CPython 3.13.18, the same as the Nexus.

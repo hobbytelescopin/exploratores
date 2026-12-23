@@ -1,0 +1,45 @@
+# Build log
+
+The informal story of how this project is being built: the big questions, when they came up, and how the thinking changed. Raw material for videos and posts.
+
+- **What goes here:** high-level ideas, architecture questions, turning points, surprises, mistakes worth telling, lessons about working with AI agents.
+- **What doesn't:** command-by-command detail (`session-log.md`) or formal decisions (`decisions.md`).
+- **Cadence:** loose. Usually a few lines at the end of a session, sometimes a look back over several.
+
+Oldest first, so it reads as a story.
+
+**Gap at the start:** the project was first planned in a separate chat, before Claude Code. That conversation isn't captured here. The brief (`project-brief.md`) is what came out of it. Notes from that chat can be pasted in under "Origins."
+
+## Origins (before December 18, 2026)
+
+*To be filled in from the original planning chat.*
+
+## December 18: foundations
+
+- Set up the repo, Python, a decision log and rules for the AI before writing any astronomy code. Two rules shaped everything after: no number without code, and treat anything unusual as an artifact first.
+- Removed a personal email from the Git history while the repo was three commits old and that was still easy.
+
+## December 22: from "where is the data?" to a working stream
+
+**Question: which Roman observation actually shows Fornax A?** NASA's page said four filters and a news story said eight. Asking the archive directly settled it: one program, four filters, one day of observing.
+
+**Question: how do I want to learn from this?** Quiz questions weren't helping. Switched to plain-English write-ups of each session.
+
+**The repo went public,** earlier than planned and on purpose.
+
+**First real code.** We opened a 507 MB image from a home PC by transferring about 5 MB, then ran the same check in the Roman Research Nexus. A test caught a bug in the AI's file-name pattern within minutes of it being written.
+
+**Question: what should the pipeline be able to find?** Reading the papers changed the target. The brief said "shells," but the parts we read describe loops, arcs and a plume. The largest loop also reaches past the area we had first searched. A neighbouring galaxy that looks undisturbed became a free false-alarm check.
+
+**Question: could many agents do this in parallel?** The owner pictured layers: searchers finding images, then analysts splitting up the image processing, categorization and physics narrative. What came out of it:
+- There are two kinds of parallel work. Image processing splits across plain code workers. Judgment splits across AI agents.
+- Order matters: prove one worker is right before running fifty. Label a test set before trusting AI reviewers.
+- Written up in `architecture.md`.
+
+**Question: what are we even trying to learn from this image?** Asked after a break, and a good reset. The answer: nothing new about Fornax A. It's a calibration target with a known answer, like testing a sensor on something already measured.
+
+**Mistakes worth telling:**
+- The AI wrote that faint features were "1000 to 2500 times fainter" than the sky. Running the arithmetic gave 630 to 1600.
+- The AI said streaming fetches only the pixels you touch. The files turned out to be compressed in blocks of about 100 MB, so one pixel costs the whole block.
+
+**Lesson about working with agents:** "every number comes from code or a citation" keeps paying for itself. Both mistakes surfaced because something was run instead of trusted.

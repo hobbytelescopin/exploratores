@@ -28,6 +28,7 @@ The full brief is in `docs/project-brief.md`. Read it when a task touches scope,
 8. **Never commit data or secrets.** No Roman data files, cutouts in bulk, `.env` files or API keys in the repo.
 9. **Cost discipline.** Use the cheapest model that passes the gold test set. Ask before any single run that could spend more than $1 of API credits.
 10. **Log decisions.** When a decision is made, add it to `docs/decisions.md` with the date and reason. At the end of a session, summarize what changed and what's open.
+11. **Keep the build log.** `docs/build-log.md` is the informal story of the project: big questions, architecture ideas, turning points, surprises. Add to it at a loose cadence, usually at session end, never per command. The repo is public, so keep personal details out.
 
 ## Environment
 
@@ -64,6 +65,7 @@ docs/
   owner-profile.md
   decisions.md
   session-log.md
+  build-log.md               informal story of how the project is built
   roman-data-notes.md
   taste/        reference images the owner finds beautiful
 notebooks/

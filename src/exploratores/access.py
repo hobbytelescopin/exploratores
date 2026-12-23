@@ -108,9 +108,10 @@ def open_coadd(file_set_name: str):
     ``find_skycell_coadds`` (the file name without ``_coadd.asdf``), or the
     full file name.
 
-    The file is opened lazily: the metadata comes down right away, but pixel
-    arrays are only fetched (in 1 MB blocks) when you index into them. Opening
-    a 500 MB mosaic and reading its metadata transfers about 5 MB.
+    The file is opened lazily: opening a 500 MB mosaic and reading its metadata
+    transfers about 5 MB. Pixels are only fetched when you use them, but each
+    array is compressed as a whole, so touching even one pixel of ``data``
+    fetches the entire array (about 100 MB). Load an array once and reuse it.
 
     Returns a roman_datamodels MosaicModel. Use it in a ``with`` block, or
     call ``.close()`` when done, to release the network connection.

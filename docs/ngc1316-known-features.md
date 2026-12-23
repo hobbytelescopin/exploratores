@@ -64,9 +64,9 @@ Distances are measured from the galaxy centre. In the Notes column, "new in I17"
 | Whether Roman's ~1.8 h (F158) is deep enough to see 29–30 mag/arcsec² features | **Open.** VST reached μg ≈ 31 with ground-based imaging. Roman sees in the infrared with a different sky background. Expect the faintest loops (L5 knots, L6–L9) to be hardest. |
 | `max_exposure_time` is the deepest pixel in a tile, not a typical one | **Assumed** reading of the field; typical depth could be lower |
 
-## Proposed scope for the known-answer test
+## Scope for the known-answer test
 
-This is a proposal; the owner decides.
+Approved by the owner on 2026-12-22, to be refined as results come in.
 
 1. **Tier 1, must find (bright, inner, < ~10′):** L1, L2, the north-west plume, the dust lanes and the sharp boundaries. Also NGC 1317 with **no** tidal features. If the pipeline misses these, it's broken.
 2. **Tier 2, should find (faint, ≤ ~20′, deepest data):** L3, L4, L6–L9. A miss here should be reported with the depth we reached, not hidden (rule 5).

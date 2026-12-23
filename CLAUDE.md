@@ -34,7 +34,7 @@ The full brief is in `docs/project-brief.md`. Read it when a task touches scope,
 ## Environment
 
 - **Local:** Windows, native (no WSL), PowerShell and Git Bash. Intel i5-9600K, 32 GB RAM, AMD Radeon RX 9070 XT (16 GB). Avoid NVIDIA-only (CUDA-only) tools; prefer PyTorch builds AMD supports on Windows.
-- **Cloud:** Roman Research Nexus, a Linux JupyterHub in AWS us-east-1 next to the MAST archive. Anything touching large data runs there. Stream from S3; don't download in bulk.
+- **Cloud:** Roman Research Nexus, a Linux JupyterHub in AWS us-east-1 next to the MAST archive. Large data runs there. Jobs that stream up to about 15 GB may run on the PC. Don't download in bulk.
 - **Data formats:** images are ASDF files (open with `roman_datamodels` or `asdf`); catalogs are Parquet.
 - **Data levels:** L1 raw ramps, L2 calibrated single-detector images, L3 stacked mosaics (`_coadd`), L4 catalogs (`_cat.parquet`). This project mainly uses L3 and L4.
 - **Data caveats:** commissioning data includes non-standard observations; use STScI's recommended datasets. Prompt products may be reprocessed later.
@@ -44,6 +44,8 @@ The full brief is in `docs/project-brief.md`. Read it when a task touches scope,
 Phase 1: the known-answer test on Fornax A (NGC 1316), a merger remnant with known loops, arcs and tidal features. M0 (setup) and M1 (first data streamed in the Nexus) are done. Working toward M2: the pipeline recovers the known features end to end. The answer key is `docs/ngc1316-known-features.md`; data facts are in `docs/roman-data-notes.md`.
 
 Phase 2, the High Latitude Time Domain Survey deep fields, starts when that data arrives (from January 7, 2027).
+
+Two tracks share the same pipeline: **discovery** (unusual or interacting galaxies, high bar for claims) and **gallery** (beautiful galaxies, known or not, no claim of discovery).
 
 ## Scaling vision (later)
 

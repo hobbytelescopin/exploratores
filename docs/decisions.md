@@ -4,6 +4,20 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-23
 
+### Scope review, and a second track: a gallery of beautiful galaxies
+- **Owner's request:** alongside the search for unusual galaxies, use the same image processing to report on beautiful ones. Being new to science is not required.
+- **Fit:** this is already in the brief's mission ("a regular digest of beautiful, verified galaxies"), but had slipped behind the discovery goal. It is now named as its own track.
+- **Recommended (awaiting the owner's decision):**
+  1. Close M2 as a partial pass, with results as recorded in `docs/ngc1316-known-features.md`.
+  2. Next, build a thin version of the whole pipeline, end to end, on ordinary galaxies in the Fornax A field. Its first product is a small gallery.
+  3. The owner's picks from it start both the taste set and the gold test set.
+- **Parked work:** the trigger for reopening the slope correction was met, because the slope spoiled the planned L2 test. Recommendation: leave it parked and compare features with their immediate surroundings, which slopes barely affect.
+
+### Jobs of up to about 15 GB may run on the PC
+- **Decision (owner):** the PC may stream up to about 15 GB per job. Bigger jobs run in the Nexus, and the Nexus stays the default for large data.
+- **Reason:** it removes the manual hand-off for small jobs. The full Nexus run took 9.7 minutes for 120 tiles; the PC is estimated at 13 to 15.
+- **Open:** can Nexus jobs be started remotely, and is that allowed? Ask the Roman help desk.
+
 ### Each wide run ends in one self-explaining file
 - **Decision:** `exploratores.wide` writes one dated zip with the map, a preview picture, a README explaining every array, and `run.json` with settings, code version, calibration, seam results and timings.
 - **Reason:** The owner had to download a file and also copy terminal text by hand. Now one file carries everything, and an old run can still be understood later.

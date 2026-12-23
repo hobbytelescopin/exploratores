@@ -78,3 +78,9 @@ The first answer was reassuring. The fix we built reads the archive's own record
 **Question: can we chart our quality over time?** The owner's idea: as Roman's calibration improves, our warning flags should become rarer, so plot them. The refinement: count is the wrong measure, because every stacked image has edges. Their *size* is what should shrink. Twelve patches of empty sky are now the yardstick. The other half of the idea is to measure our own false alarms separately, so a better telescope can't hide a worse tool.
 
 **First known feature recovered.** The plume, a streak of light north-west of the core, turned up exactly where a 2017 paper put it. The same test at 29 other positions found nothing like it. A colour prediction made at the same time did not hold up, and is logged as not shown.
+
+**The wide map.** Forty tiles, joined in the cloud in ten minutes, and there it was: the great loops around Fornax A, right where the papers drew them. L1 passed every test. L2 is plain to the eye but only half-passed the test written beforehand, because the background slopes. It is logged that way.
+
+**Question: is a better PC the answer?** Measured, not guessed: the computer was mostly idle, waiting for the internet.
+
+**Question: are we asking the right questions?** The owner asked for the whole picture again. The honest review: careful work, but a lot of it on one unusual galaxy, while the pipeline still can't look at an ordinary one from start to finish. The way forward came from the owner: also make a gallery of simply beautiful galaxies. It needs no discovery claim, so it is the safest way to get the whole machine running.

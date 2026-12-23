@@ -91,7 +91,15 @@ Distances are measured from the galaxy centre. In the Notes column, "new in I17"
 | Plume, bluer colour | Bluer than most control angles, but its close neighbours are nearly as blue, and the order changes with the seam correction | **Not shown** |
 | Shells | Extra light near both positions, by eye only | Not tested yet |
 | O1 | +2%, within the control range of −6% to +6% | **Not detected by this test**, though a patch is visible by eye |
-| L1, L2, sharp boundaries, NGC 1317 | Outside the four central tiles | Not tested yet |
+| **L1** | Extra light at the published position, F146, F158 and F062, against 24 to 26 other positions | **Found.** First of all positions in all three filters |
+| **L2** | Same planned test | **Mixed.** First in F158 (narrowly), 6th in F146, 14th in F062 |
+| L2, second measure | Brighter than its immediate surroundings, just inside and outside | First of about 30 in all three filters. This measure was added while testing, not planned, so L2 counts as **likely, not a clean pass** |
+| Sharp boundaries | A sudden fall in brightness at the published line | **Not settled.** The south-west line has a fall of about 30% exactly in place in all three filters, not along detector edges. But 3 to 7 of about 29 other positions fall as steeply. |
+| NGC 1317 undisturbed | Lopsidedness of its own light | **Not settled.** The test measured 12% to 13%, but light from NGC 1316 leaks into it, so the number means nothing yet |
+
+*Wide map: 40 tiles per filter, made in the Nexus on 2026-12-23.* One change was made after a first run: the fitted galaxy model did not reach L2, so it was replaced by the typical light at each distance, for every filter and feature alike.
+
+**Why L2 is mixed:** the background slopes across the field (problem C in `seams-plan.md`). From the south-east to the north-west corner it rises by about 0.025 MJy/sr in F062, as much as L2's own light, and by 0.010 in F158. The filter with the flattest background is the one where L2 passes. That fits, but isn't proof.
 
 ## Scope for the known-answer test
 

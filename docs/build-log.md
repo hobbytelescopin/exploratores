@@ -64,3 +64,5 @@ Oldest first, so it reads as a story.
 **Then a simple question overturned the conclusion.** The owner asked what actually *causes* the lines. Checking the documentation to answer it exposed a hole in the AI's reasoning, and a recheck split the inside steps into two different faults in two different filters.
 
 **Lesson about working with agents:** ask "why?" even after the answer sounds settled. And ask for the control, not just the result. "It improved the fit" sounded convincing until the wrong answer improved it too.
+
+**The first seam disappears.** In the notebook, the worst one drops from 0.026 to 0.00002, using only the archive's own records. The first version of the picture didn't show it, though: the numbers were right and the caption claimed something nobody could see. Always look at the figure.

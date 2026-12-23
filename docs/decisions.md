@@ -4,6 +4,18 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### Repo made public
+- **Decision:** The owner made the GitHub repo public on 2026-12-22, earlier than milestone M4 planned. This was deliberate.
+- **Check before logging:** No personal email appears anywhere in the git history, every commit's author is the noreply address, and no data, `.env`, key or token files are tracked.
+- **Effect:** The Nexus no longer needs a token to clone or pull; a plain `git clone` works. The `roman-nexus-read` token (next entry) is now unnecessary. Revoking it is the least-privilege choice, unless the repo may go private again.
+- **Open:** M4 kept its "go-public decision" wording; it now only needs to confirm the choice.
+
+### Nexus reads the repo with a fine-grained, read-only GitHub token
+- **Decision:** The Roman Research Nexus cloned the repo (then private) over HTTPS using a fine-grained personal access token named `roman-nexus-read`. It works only on `exploratores`, has Contents: Read-only (plus the required Metadata: Read-only), and expires after 90 days, on about 2027-03-22. In the Nexus, git holds the token in memory only (`credential.helper 'cache --timeout=28800'`). The token is never put in a URL, a file or the repo.
+- **Reason:** Least privilege. A leaked token could only read this one repo, which contains no data or secrets. Workflow: write code locally and push from the PC; `git pull` and run in the Nexus.
+- **Verified:** The owner cloned the repo in the Nexus with it on 2026-12-22.
+- **Open:** Renew the token before about 2027-03-22. Pushing from the Nexus would need a separate read-write decision.
+
 ### No quiz questions; plain-English session summary instead
 - **Decision:** Drop the two quiz questions after teaching and at session end. `/session-end` now writes a plain-English, step-by-step summary of everything done in the session, saved in `docs/session-log.md`.
 - **Reason:** The owner's choice: a written summary they can reread is a better learning tool for them than quizzes.

@@ -38,7 +38,9 @@ Newest first. One entry per session. (The 2026-12-18 setup session has no entry;
    - **The galaxy sits near a tile edge.** NGC 1316's centre is only 0.41 arcminutes from the edge of its skycell, and the galaxy covers several skycells. Our cutout code will need to stitch neighbouring tiles. Tile edges are also a place where artifacts (fake features from processing) can appear.
    - **One column is mislabelled.** The archive's `pixel_scale` column says arcseconds per pixel but is actually in degrees. We confirmed this from the tile's size. It shows why rule 5 matters: check units, flag surprises.
 
-6. **Changed how sessions work.** You asked to drop quiz questions in favour of a plain-English summary like this one. The skills and your owner profile now say so.
+6. **Connected the Nexus to this repo.** The Roman Research Nexus is STScI's cloud computer next to the data. It can now read this private GitHub repo using a *fine-grained token*: a password-like key that works for only this one repo, can only read it, and expires on about 2027-03-22. Later that evening the owner made the repo public, so the token is no longer needed. The plan is to write code on the PC, push it, then `git pull` and run it in the Nexus, close to the data.
+
+7. **Changed how sessions work.** You asked to drop quiz questions in favour of a plain-English summary like this one. The skills and your owner profile now say so.
 
 **Changes:**
 - `docs/roman-data-notes.md` (new): the Fornax A data facts, each marked verified or assumed, with file names, S3 locations and query gotchas.
@@ -55,4 +57,4 @@ Newest first. One entry per session. (The 2026-12-18 setup session has no entry;
 - Turn today's throwaway query into `src/exploratores/access.py` with a test (milestone M1).
 - Start the `docs/taste/` reference image set.
 
-**Suggested next goal:** Milestone M1. Stream the NGC 1316 F158 skycell mosaic from S3 in the Roman Research Nexus, and have a test confirm its program (1060), filter (F158) and shape (5000 × 5000). Before then, check that you can log in at roman.science.stsci.edu.
+**Suggested next goal:** Milestone M1. Stream the NGC 1316 F158 skycell mosaic from S3 in the Roman Research Nexus, and have a test confirm its program (1060), filter (F158) and shape (5000 × 5000). The Nexus login and repo clone already work (done 2026-12-22).

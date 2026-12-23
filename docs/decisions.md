@@ -7,7 +7,7 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 ### Scope review, and a second track: a gallery of beautiful galaxies
 - **Owner's request:** alongside the search for unusual galaxies, use the same image processing to report on beautiful ones. Being new to science is not required.
 - **Fit:** this is already in the brief's mission ("a regular digest of beautiful, verified galaxies"), but had slipped behind the discovery goal. It is now named as its own track.
-- **Recommended (awaiting the owner's decision):**
+- **Approved by the owner on 2026-12-23**, with a roll-up after the first 20 galaxies on how background slopes affected each one. Artifact rejection and tracking Roman's calibration stay active alongside it.
   1. Close M2 as a partial pass, with results as recorded in `docs/ngc1316-known-features.md`.
   2. Next, build a thin version of the whole pipeline, end to end, on ordinary galaxies in the Fornax A field. Its first product is a small gallery.
   3. The owner's picks from it start both the taste set and the gold test set.

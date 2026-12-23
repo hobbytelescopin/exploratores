@@ -2,6 +2,50 @@
 
 Newest first. One entry per session. (The 2026-12-18 setup session has no entry; see `docs/decisions.md` for what it did.)
 
+## 2026-12-22 to 23 (third session: from cutouts to the wide map)
+
+### Start here next time
+
+**Where we left off:** M2 is closed as a partial pass. We had just started the **gallery**: about 20 good-looking galaxies taken from start to finish through the pipeline.
+
+**Next steps, in order:**
+1. Choose about 20 galaxies from the 580 that pass a first simple rule (below).
+2. Make colour cutouts of them, standard and blue-yellow, each with its quality flags.
+3. Build a one-page gallery. The owner picks favourites and says why. Those picks start the taste set (`docs/taste/`) and the gold test set.
+4. Roll-up: for each galaxy, did background slopes, detector edges or other artifacts matter?
+
+**Known problems to solve in step 1:**
+- **One big galaxy counts as many.** The archive's catalog splits large galaxies into pieces. At least seven of the 25 brightest entries belong to a single galaxy near RA 50.595, Dec -37.397.
+- **Bright stars can pass as galaxies.** Some of the brightest compact entries may be saturated stars. We have no check for star spikes or saturation yet, and need one here.
+
+**The first rule tried** (F158 catalogs, 40 tiles, 1,022,985 entries, 580 pass): `is_extended`, `fluxfrac_radius_50` above 0.8 arcsec, `kron_abmag` brighter than 20, more than 4 arcmin from NGC 1316 and 1.8 arcmin from NGC 1317, and at least 100 pixels from the tile edge, which also removes repeats. The catalogs are already in `data/cache/cat/`.
+
+**Waiting for the owner:**
+- Push the local commits to GitHub?
+- May Claude push after each finished step without asking?
+- Optional: paste the original planning chat, to fill in "Origins" in `docs/build-log.md`.
+
+### Summary of the session
+
+**Goal:** M2, recover Fornax A's known features.
+
+**Outcome:** partial pass. Dust, plume and loop L1 found. L2 likely. Sharp edges and the NGC 1317 check not settled. Details: `docs/ngc1316-known-features.md`.
+
+1. **Learned what we're looking for.** We read the main paper on Fornax A and listed its features and positions. The galaxy is a calibration target: the answers are known, so it tests our tool.
+2. **Learned to cut out and colour.** Three teaching notebooks cover sky coordinates, colour, and backgrounds. *Colour* is a number (one filter compared with another) as well as a picture.
+3. **Showed the dark wisps behave like dust.** They block 18% of the light in the shortest filter and under 4% in the longest, as predicted beforehand.
+4. **Found seams.** Tiles don't quite agree on the background level, which leaves faint straight lines. We fixed the lines *between* tiles using the archive's own records.
+5. **Paused to ask if it was worth it.** Lines *inside* tiles and broad slopes are parked. We mark detector edges in every cutout instead, and track the size of the jumps over time in `docs/qc/edge-history.csv`.
+6. **Made the wide map in the Nexus.** 120 tiles in 9.7 minutes, shrunk to one 9.7 MB file. L1 and L2 are plainly visible.
+7. **Reviewed the scope.** Two tracks now: discovery, and a gallery of beautiful galaxies. The gallery comes first because it runs the whole pipeline on ordinary galaxies.
+
+### Don't lose track of
+
+- **Calibration on Roman's side.** After STScI reprocesses the data, run `uv run python -m exploratores.qc` and compare. It adds rows only if the data changed. Clear `data/cache` too, because old tiles are kept by name.
+- **Artifact rejection is only partly built.** Edges are done. Star spikes, saturation and persistence are not.
+- **Parked:** detector-edge and slope corrections (`docs/seams-plan.md`).
+- **Ideas for later:** a daily check for new Roman data; asking the Roman help desk whether Nexus jobs can be started remotely; parallel agents (`docs/architecture.md`).
+
 ## 2026-12-22 (second session: milestone M1)
 
 **Goal:** Stream one Fornax A mosaic (skycell `052m38x64y60`, F158) from the archive in the Nexus, and check its metadata with a test.

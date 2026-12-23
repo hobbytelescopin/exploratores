@@ -41,7 +41,9 @@ The full brief is in `docs/project-brief.md`. Read it when a task touches scope,
 
 ## Current phase
 
-Phase 1: the known-answer test on Fornax A (NGC 1316), a merger remnant with known loops, arcs and tidal features. M0 (setup) and M1 (first data streamed in the Nexus) are done. Working toward M2: the pipeline recovers the known features end to end. The answer key is `docs/ngc1316-known-features.md`; data facts are in `docs/roman-data-notes.md`.
+Phase 1, the known-answer test on Fornax A (NGC 1316). M0 and M1 are done. M2 closed on 2026-12-23 as a partial pass: dust, plume and loop L1 found, the rest likely or not settled (`docs/ngc1316-known-features.md`).
+
+Now: the first gallery, about 20 good-looking galaxies from the Fornax A field, taken through the whole pipeline end to end. Then a roll-up of how slopes, edges and other artifacts affected them. The exact next steps are at the top of `docs/session-log.md`.
 
 Phase 2, the High Latitude Time Domain Survey deep fields, starts when that data arrives (from January 7, 2027).
 

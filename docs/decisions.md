@@ -4,6 +4,11 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### Scaling vision recorded; built later
+- **Decision:** Aim for parallel Python workers for search and image processing, and layers of specialist AI agents for review and narrative. Recorded in `docs/architecture.md`, with a short version in `CLAUDE.md`. For now, only write stage functions that handle one tile or one candidate at a time.
+- **Reason:** The owner wants the project to scale. Parallelizing an unproven pipeline would only multiply its errors, so M2 comes before parallel workers and the gold test set comes before AI review agents.
+- **Open:** The candidate record's format, to be defined from what M2 needs. The three-tier M2 pass criterion in `docs/ngc1316-known-features.md` is still a proposal.
+
 ### Local Python moved from 3.12 to 3.13 to match the Nexus
 - **Decision:** Pin Python 3.13 in `.python-version`, `requires-python = ">=3.13"` in `pyproject.toml`, and assert 3.13 in `tests/test_environment.py`. The local interpreter is CPython 3.13.18, the same as the Nexus.
 - **Reason:** Code tested on one Python version and run on another can behave differently. The Nexus runs 3.13.18 (seen in its pytest header).

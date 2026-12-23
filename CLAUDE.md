@@ -39,7 +39,16 @@ The full brief is in `docs/project-brief.md`. Read it when a task touches scope,
 
 ## Current phase
 
-Phase 0 (setup), moving to Phase 1: the known-answer test on Fornax A (NGC 1316), a merger remnant with known shells and tidal features. Phase 2, the High Latitude Time Domain Survey deep fields, starts when that data arrives (from January 7, 2027).
+Phase 1: the known-answer test on Fornax A (NGC 1316), a merger remnant with known loops, arcs and tidal features. M0 (setup) and M1 (first data streamed in the Nexus) are done. Working toward M2: the pipeline recovers the known features end to end. The answer key is `docs/ngc1316-known-features.md`; data facts are in `docs/roman-data-notes.md`.
+
+Phase 2, the High Latitude Time Domain Survey deep fields, starts when that data arrives (from January 7, 2027).
+
+## Scaling vision (later)
+
+The long-term goal is to run the pipeline in parallel: plain Python workers split the search and image processing by tile, and layers of specialist AI agents split the review, categorization and physics narrative by candidate. Details and prerequisites: `docs/architecture.md`. Read it before designing a new stage.
+
+- **Now:** write each stage function to handle one tile or one candidate, with no shared state, so it can be parallelized later.
+- **Not yet:** don't build parallel workers before M2 passes, or AI review agents before there is a gold test set to score them.
 
 ## Planned layout
 
@@ -50,6 +59,8 @@ CLAUDE.md
   session-end/SKILL.md
 docs/
   project-brief.md
+  architecture.md            scaling vision: parallel workers and agents
+  ngc1316-known-features.md  answer key for the known-answer test
   owner-profile.md
   decisions.md
   session-log.md

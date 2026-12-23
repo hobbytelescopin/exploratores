@@ -2,12 +2,24 @@
 
 from pathlib import Path
 
+import astropy.units as u
 import numpy as np
 import pytest
+from astropy.coordinates import SkyCoord
 
 from exploratores.access import open_coadd
-from exploratores.background import ExposureLevels, mean_level_map, read_exposure_levels, solve_common_levels
-from exploratores.cutouts import load_tile
+from exploratores.background import (
+    BackgroundSolution,
+    ExposureLevels,
+    mean_level_map,
+    read_exposure_levels,
+    solve_common_levels,
+    solve_field,
+)
+from exploratores.cutouts import Tile, _grid_wcs, cutout_from_tiles, load_tile, make_cutout
+
+GRID = {"projection": "TAN", "ra_ref": 51.9, "dec_ref": -38.0, "pixel_scale_ref": 0.055 / 3600,
+        "rotation_matrix": [[-1.0, 0.0], [0.0, 1.0]]}
 
 
 def test_mean_level_map_reads_the_switches():
@@ -53,3 +65,103 @@ def test_levels_predict_the_seam_between_two_fornax_tiles():
     b, level_b = edge(upper, slice(0, 200))
     assert np.nanmedian(a - b) == pytest.approx(0.0024, abs=0.0002)
     assert abs(np.nanmedian((a + level_a) - (b + level_b))) < 0.0001
+
+
+# ---------- the whole correction, on simulated exposures ----------
+
+FAINT = 10 ** (-0.4 * 29) * 3631 / np.radians(1 / 3600) ** 2 / 1e6  # 29 mag/arcsec^2, in MJy/sr
+
+
+def simulated_field(loop: float):
+    """Two overlapping tiles made the way the archive makes them.
+
+    Six exposures with different background errors cover a sky that holds a smooth
+    slope and a faint loop crossing the seam. Each tile matches its exposures by
+    itself, with its lowest level set to zero, which creates a seam.
+    """
+    height, width = 100, 190
+    y, x = np.mgrid[:height, :width]
+    ring = np.abs(np.hypot(x - 95, y - 20) - 45) < 4
+    sky = 0.2 + 0.0005 * x + loop * ring
+    errors = [0.010, -0.004, 0.013, 0.002, -0.015, 0.007]
+    covers = [(x >= a) & (x < b) for a, b in [(0, 70), (0, 130), (40, 190), (60, 190), (105, 190), (0, 110)]]
+
+    tiles, records = [], []
+    for name, x0 in (("left", 0), ("right", 90)):
+        window = slice(x0, x0 + 100)
+        seen = [k for k in range(6) if covers[k][:, window].any()]
+        levels = np.array([errors[k] for k in seen])
+        levels -= levels.min()
+        context = np.zeros((1, height, 100), dtype=np.uint32)
+        total, count = np.zeros((height, 100)), np.zeros((height, 100))
+        for bit, (k, level) in enumerate(zip(seen, levels)):
+            inside = covers[k][:, window]
+            context[0] |= inside.astype(np.uint32) << np.uint32(bit)
+            total += inside * (sky[:, window] + errors[k] - level)
+            count += inside
+        info = {**GRID, "x_ref": -x0 - 0.5, "y_ref": -0.5}
+        tiles.append(Tile(name, total / count, info))
+        records.append((ExposureLevels(name, [f"exp{k}" for k in seen], levels), context))
+    solution = BackgroundSolution.from_levels([r for r, _ in records])
+    for tile, (record, context) in zip(tiles, records):
+        tile.correction = solution.correction(tile.name, context)
+    return tiles, ring
+
+
+def field_cutout(tiles):
+    center = _grid_wcs({**GRID, "x_ref": -0.5, "y_ref": -0.5}, 0, 0).pixel_to_world(95, 50)
+    return cutout_from_tiles(tiles, center, 100 * 0.055 * u.arcsec)
+
+
+def test_correction_removes_seam_and_keeps_a_planted_loop():
+    tiles, ring = simulated_field(loop=FAINT)
+    cut = field_cutout(tiles)
+    assert abs(cut.seams_before[0].step) > 10 * FAINT  # the seam would swamp the loop
+    assert abs(cut.seams[0].step) < 0.01 * FAINT
+
+    # Same sky without the loop: the difference must be the loop, at full brightness.
+    plain = field_cutout(simulated_field(loop=0)[0])
+    difference = cut.pixels - plain.pixels
+    ring = ring[:, 45:145]
+    assert np.median(difference[ring]) == pytest.approx(FAINT, rel=0.01)
+    assert np.abs(difference[~ring]).max() < 0.01 * FAINT
+
+    # Side by side with its surroundings, once the known slope is removed.
+    flat = cut.pixels - 0.0005 * np.arange(45, 145)
+    assert np.median(flat[ring]) - np.median(flat[~ring]) == pytest.approx(FAINT, rel=0.05)
+
+
+def test_original_pixels_can_be_recovered():
+    tiles, _ = simulated_field(loop=0)
+    cut = field_cutout(tiles)
+    for tile in tiles:
+        tile.correction = None
+    original = field_cutout(tiles)
+    assert original.correction is None and original.seams_before is None
+    np.testing.assert_allclose(cut.pixels - cut.correction, original.pixels, atol=1e-7)
+
+
+def test_mixing_corrected_and_uncorrected_tiles_is_refused():
+    tiles, _ = simulated_field(loop=0)
+    tiles[1].correction = None
+    with pytest.raises(ValueError, match="or none"):
+        field_cutout(tiles)
+
+
+def test_solution_survives_saving(tmp_path):
+    solution = BackgroundSolution.from_levels([ExposureLevels("t", ["a", "b"], np.array([0.0, 0.01]))])
+    solution.save(tmp_path / "s.json")
+    loaded = BackgroundSolution.load(tmp_path / "s.json")
+    assert loaded.common == solution.common
+    with pytest.raises(ValueError, match="not part of"):
+        loaded.correction("other", np.zeros((1, 2, 2), dtype=np.uint32))
+
+
+@pytest.mark.network
+def test_correction_removes_fornax_seams(tmp_path):
+    cache = Path(__file__).parents[1] / "data" / "cache"
+    target = SkyCoord(50.67412, -37.20820, unit="deg")
+    solution = solve_field(target, "F158", tmp_path / "f158.json", radius=60 * u.arcsec)
+    cut = make_cutout(target, "F158", 60 * u.arcsec, cache_dir=cache, background=solution)
+    assert max(abs(s.step) for s in cut.seams_before) > 0.002
+    assert max(abs(s.step) for s in cut.seams) < 0.0001

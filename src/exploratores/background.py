@@ -4,18 +4,27 @@ The archive matches exposures to each other separately for every tile, so one
 exposure can get a different background level in each tile it touches. That is
 what causes the brightness steps ("seams") between tiles. These functions read
 those levels, find one common level per exposure, and work out what each pixel
-was offset by. They only measure: no image is changed.
+was offset by. ``cutouts.make_cutout`` can then apply that as a correction.
+
+The correction comes only from the archive's own records, never from the
+pixels, so it can't mistake a faint feature for background. It removes steps
+between tiles, not the steps along detector edges inside a tile.
 
 Findings and plan: ``docs/seams-plan.md``.
 """
 
 from __future__ import annotations
 
+import json
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
 
+import astropy.units as u
 import numpy as np
+from astropy.coordinates import SkyCoord
 
-from exploratores.access import open_coadd
+from exploratores.access import find_skycell_coadds, open_coadd
 
 
 @dataclass
@@ -92,3 +101,56 @@ def solve_common_levels(tiles: list[ExposureLevels]) -> tuple[dict[str, float], 
 
     common = x[:n] - x[:n].mean()
     return dict(zip(names, common.tolist())), float(np.median(np.abs(misfit)))
+
+
+@dataclass
+class BackgroundSolution:
+    """One agreed level per exposure for a field, and the levels it came from."""
+
+    common: dict[str, float]
+    tiles: dict[str, ExposureLevels]
+    misfit: float  # median disagreement left between tiles, in image units
+
+    @classmethod
+    def from_levels(cls, records: list[ExposureLevels]) -> BackgroundSolution:
+        common, misfit = solve_common_levels(records)
+        # The overall level is a free choice. Pick the one that makes the average
+        # correction zero, so corrected images stay close to the delivered ones.
+        shift = float(np.mean([v - common[e] for r in records for e, v in zip(r.exposures, r.levels)]))
+        return cls({e: v + shift for e, v in common.items()}, {r.tile: r for r in records}, misfit)
+
+    def correction(self, tile: str, context: np.ndarray) -> np.ndarray:
+        """Amount to ADD to each pixel of a tile. NaN where there are no exposures."""
+        if tile not in self.tiles:
+            raise ValueError(f"{tile} was not part of this background solution")
+        record = self.tiles[tile]
+        agreed = np.array([self.common[e] for e in record.exposures])
+        return mean_level_map(context, record.levels - agreed)
+
+    def save(self, path: str | Path) -> None:
+        tiles = {t: {"exposures": r.exposures, "levels": r.levels.tolist()} for t, r in self.tiles.items()}
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps({"common": self.common, "misfit": self.misfit, "tiles": tiles}))
+
+    @classmethod
+    def load(cls, path: str | Path) -> BackgroundSolution:
+        saved = json.loads(Path(path).read_text())
+        tiles = {t: ExposureLevels(t, r["exposures"], np.array(r["levels"])) for t, r in saved["tiles"].items()}
+        return cls(saved["common"], tiles, saved["misfit"])
+
+
+def solve_field(
+    center: SkyCoord, optical_element: str, path: str | Path, radius: u.Quantity = 30 * u.arcmin
+) -> BackgroundSolution:
+    """Solve the background for every tile within ``radius``, or load it if already saved.
+
+    Reads one header per tile (about 5 MB each), so a wide field moves a few
+    hundred MB the first time. MAST allows a radius of at most 30 arcmin.
+    """
+    if Path(path).exists():
+        return BackgroundSolution.load(path)
+    names = [str(n) for n in find_skycell_coadds(center, optical_element, radius)["fileSetName"]]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        solution = BackgroundSolution.from_levels(list(pool.map(read_exposure_levels, names)))
+    solution.save(path)
+    return solution

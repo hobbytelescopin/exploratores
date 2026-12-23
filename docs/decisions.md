@@ -4,6 +4,11 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-23
 
+### Seam correction built, off by default
+- **Decision:** `make_cutout(background=...)` removes the steps between tiles, using one agreed level per exposure solved across the whole field. It is off unless asked for. Each corrected cutout holds the amount added, so the original pixels can be recovered.
+- **Reason:** It cuts the steps from as much as 0.03 MJy/sr to about 0.0001 or less, and can't absorb a faint feature because it never looks at the pixels. It stays off by default because it makes broad slopes larger in F062 and F213.
+- **Open:** Broad slopes and the true sky level (C), and detector edges (B). See `docs/seams-plan.md`.
+
 ### Seams plan approved; steps inside tiles need their own fix
 - **Decision:** Treat the steps between tiles and the steps inside tiles as two problems. `src/exploratores/background.py` holds the measuring tools; no image is changed yet.
 - **Reason:** The header levels explain the steps between tiles almost perfectly, but don't remove the larger ones along detector edges near the galaxy.

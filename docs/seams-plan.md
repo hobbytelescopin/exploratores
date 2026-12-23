@@ -1,6 +1,47 @@
 # Plan: background steps between and inside tiles
 
-*Approved 2026-12-22. Steps 1 and 2 done 2026-12-23. No image has been changed yet.*
+*Approved 2026-12-22. Problem A fixed 2026-12-23. Problems B and C are open.*
+
+## Status
+
+| Problem | State |
+|---|---|
+| A. Steps between tiles | **Fixed**, as an option in `make_cutout(background=...)` |
+| B. Steps inside tiles, along detector edges | Open. Needs the L2 exposures. |
+| C. Broad slopes and the true sky level | Open. Fixing A makes C more visible. |
+
+**A, measured on real data** (units of 0.0001 MJy/sr, target 1):
+
+| Where | Largest step before | After |
+|---|---|---|
+| F158, core | 24 | 0.3 |
+| F213, core | 261 | 0.6 |
+| F062, core | 56 | 1.3 |
+| F146, core | 49 | 1.4 |
+| F213, 10′ from the core | 299 | 0.6 |
+
+F062 and F146 miss the target slightly. In simulated exposures, a planted loop at 29 mag/arcsec² keeps its brightness to within 1%.
+
+**The side effect (C).** Joining every tile consistently turns sharp steps into broad slopes. Across the outer tiles, the spread in typical level (including any galaxy light) goes from 140 to 273 in F062 and from 826 to 1045 in F213. It hardly changes in F158 and F146. These slopes are smooth and have no straight edges, but corrected images must not be used for absolute brightness until C is done. That is why the correction is off by default.
+
+## Plan for what is left
+
+**C. Slopes and the true zero**
+1. Mask the galaxy, stars and small galaxies across the whole field.
+2. Fit one smooth surface to the blank sky, stiff enough that it can't bend around a loop.
+3. Subtract it, then check with planted loops of several sizes, including one as large as L5.
+
+It needs all 128 tiles per filter (about 13 GB), so it runs in the Nexus.
+
+**B. Detector edges**
+1. Take pairs of L2 exposures that cover the same sky with different detectors.
+2. Plot one against the other. They should fall on a straight line: its slope is the difference in sensitivity, and its offset is the difference in background. Fornax A helps here, because it gives a wide range of brightness in every pair.
+3. Check whether each detector shows the same sensitivity in the other fields of program 1060's dataset. If it does, it is calibration. If not, it is something about this field.
+4. Apply one factor and one offset per exposure, and remeasure the edges with controls.
+
+About 76 exposures touch the four core tiles in F158 (16 GB), and 152 in F062 (33 GB). This also runs in the Nexus.
+
+Each part gets its own short teaching notebook first (rule 6).
 
 ## Where we are
 

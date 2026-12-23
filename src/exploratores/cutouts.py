@@ -3,10 +3,13 @@
 Concept and worked example: ``notebooks/learn/01_sky_coordinates_and_cutouts.ipynb``.
 
 Tiles from the same part of the sky share one pixel grid, so joining them is an
-exact shift: no resampling, and no pixel value is changed. Their background
-levels can differ slightly, though, which leaves faint steps ("seams") where
-tiles meet. Each cutout measures and reports its seams so they are not mistaken
-for real features.
+exact shift with no resampling. Their background levels can differ slightly,
+though, which leaves faint steps ("seams") where tiles meet. Each cutout
+measures and reports its seams so they are not mistaken for real features.
+
+By default pixel values are exactly as delivered. Pass ``background`` to
+``make_cutout`` to remove the seams (see ``background.py``); the cutout then
+also holds the correction, so the original pixels can always be recovered.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from astropy.wcs import WCS
 from astroquery.mast import MastMissions
 
 from exploratores.access import find_skycell_coadds, open_coadd, parse_product_name
+from exploratores.background import BackgroundSolution
 
 # What defines a pixel grid. Tiles must agree on all of these to be joined.
 _GRID_KEYS = ("projection", "ra_ref", "dec_ref", "pixel_scale_ref", "rotation_matrix")
@@ -37,6 +41,7 @@ class Tile:
     name: str
     pixels: np.ndarray  # indexed [y, x]
     info: dict  # the _GRID_KEYS plus x_ref, y_ref
+    correction: np.ndarray | None = None  # amount to add to each pixel; pixels stay untouched
 
     @property
     def x0(self) -> int:
@@ -59,16 +64,18 @@ class Seam:
 
 @dataclass
 class Cutout:
-    pixels: np.ndarray  # indexed [y, x]; NaN where there is no data
+    pixels: np.ndarray  # indexed [y, x]; NaN where there is no data; corrected if asked for
     wcs: WCS  # sky address of every pixel
     tiles: list[str]  # source files, for traceability
     seams: list[Seam]
     missing_fraction: float
     n_negative: int  # the sky is not subtracted in L3 "data", so these are suspect
+    correction: np.ndarray | None = None  # what was added; pixels - correction = as delivered
+    seams_before: list[Seam] | None = None  # the seams without the correction
 
 
 def load_tile(file_set_name: str, array: str = "data", cache_dir: str | Path | None = None) -> Tile:
-    """Load one full array ("data", "err" or "weight") of a mosaic.
+    """Load one full array ("data", "err", "weight" or "context") of a mosaic.
 
     This fetches about 100 MB. With ``cache_dir`` set, a local copy is kept and
     reused. Keep that folder out of Git.
@@ -88,7 +95,9 @@ def load_tile(file_set_name: str, array: str = "data", cache_dir: str | Path | N
         path.parent.mkdir(parents=True, exist_ok=True)
         # Write under a temporary name first, so a crash can't leave half a file.
         partial = path.with_name(f"{path.stem}.{os.getpid()}.partial.npz")
-        np.savez(partial, pixels=pixels, info=json.dumps(info))
+        # "context" is highly repetitive and shrinks a lot; the others don't.
+        save = np.savez_compressed if array == "context" else np.savez
+        save(partial, pixels=pixels, info=json.dumps(info))
         partial.replace(path)
     return Tile(file_set_name, pixels, info)
 
@@ -107,17 +116,19 @@ def _grid_wcs(info: dict, x_corner: int, y_corner: int) -> WCS:
     return wcs
 
 
-def _measure_seam(a: Tile, b: Tile, segments: int = 10) -> Seam | None:
+def _measure_seam(a: Tile, b: Tile, corrected: bool = False, segments: int = 10) -> Seam | None:
     """Compare two tiles where they overlap. None if they don't share any data."""
     x0, y0 = max(a.x0, b.x0), max(a.y0, b.y0)
     x1 = min(a.x0 + a.pixels.shape[1], b.x0 + b.pixels.shape[1])
     y1 = min(a.y0 + a.pixels.shape[0], b.y0 + b.pixels.shape[0])
     if x1 <= x0 or y1 <= y0:
         return None
-    diff = (
-        a.pixels[y0 - a.y0 : y1 - a.y0, x0 - a.x0 : x1 - a.x0]
-        - b.pixels[y0 - b.y0 : y1 - b.y0, x0 - b.x0 : x1 - b.x0]
-    )
+
+    def shared(tile: Tile) -> np.ndarray:
+        part = (slice(y0 - tile.y0, y1 - tile.y0), slice(x0 - tile.x0, x1 - tile.x0))
+        return tile.pixels[part] + tile.correction[part] if corrected else tile.pixels[part]
+
+    diff = shared(a) - shared(b)
     if not np.isfinite(diff).any():
         return None
     long_axis = int(np.argmax(diff.shape))
@@ -130,10 +141,14 @@ def cutout_from_tiles(tiles: list[Tile], center: SkyCoord, size: u.Quantity) -> 
     """Square cutout centred on ``center``, taken from tiles that share a grid.
 
     Where tiles overlap, the first tile in the list is used, and later ones
-    only fill pixels it doesn't have. Pixels no tile covers are NaN.
+    only fill pixels it doesn't have. Pixels no tile covers are NaN. If the
+    tiles carry corrections, they are applied to the cutout, not to the tiles.
     """
     if not tiles:
         raise ValueError("No tiles given")
+    corrected = tiles[0].correction is not None
+    if any((tile.correction is not None) != corrected for tile in tiles):
+        raise ValueError("Either every tile needs a correction, or none")
     first = tiles[0].info
     for tile in tiles[1:]:
         if any(not np.allclose(tile.info[k], first[k], rtol=0, atol=1e-10)
@@ -148,6 +163,7 @@ def cutout_from_tiles(tiles: list[Tile], center: SkyCoord, size: u.Quantity) -> 
     left, bottom = round(float(cx)) - n // 2, round(float(cy)) - n // 2
 
     out = np.full((n, n), np.nan, dtype=np.float32)
+    added = np.zeros((n, n), dtype=np.float32) if corrected else None
     used = []
     for tile in tiles:
         ny, nx = tile.pixels.shape
@@ -161,16 +177,26 @@ def cutout_from_tiles(tiles: list[Tile], center: SkyCoord, size: u.Quantity) -> 
         fill = np.isnan(target) & np.isfinite(source)
         if fill.any():
             target[fill] = source[fill]
+            if corrected:
+                amount = tile.correction[y0 - tile.y0 : y1 - tile.y0, x0 - tile.x0 : x1 - tile.x0]
+                added[y0 - bottom : y1 - bottom, x0 - left : x1 - left][fill] = amount[fill]
             used.append(tile)
 
-    seams = [_measure_seam(a, b) for i, a in enumerate(used) for b in used[i + 1 :]]
+    def seams(corrected: bool) -> list[Seam]:
+        found = [_measure_seam(a, b, corrected) for i, a in enumerate(used) for b in used[i + 1 :]]
+        return [s for s in found if s is not None]
+
+    if corrected:
+        out = out + added
     return Cutout(
         pixels=out,
         wcs=_grid_wcs(first, left, bottom),
         tiles=[t.name for t in used],
-        seams=[s for s in seams if s is not None],
+        seams=seams(corrected),
         missing_fraction=float(np.isnan(out).mean()),
         n_negative=int((out < 0).sum()),
+        correction=added,
+        seams_before=seams(False) if corrected else None,
     )
 
 
@@ -180,12 +206,18 @@ def make_cutout(
     size: u.Quantity,
     array: str = "data",
     cache_dir: str | Path | None = None,
+    background: BackgroundSolution | None = None,
 ) -> Cutout:
     """Find the tiles around a target, load them, and return one joined cutout.
 
     ``target`` is a name MAST can resolve ("NGC 1316") or a SkyCoord. Each tile
     is a download of about 100 MB, so set ``cache_dir`` when repeating work.
+
+    With ``background`` (from ``background.solve_field``, same filter), the steps
+    between tiles are removed. Steps along detector edges inside tiles remain.
     """
+    if background is not None and array != "data":
+        raise ValueError('A background correction only makes sense for array="data"')
     center = target if isinstance(target, SkyCoord) else MastMissions(mission="roman").resolve_object(target)
     # A circle through the corners of the square catches every tile it touches.
     rows = find_skycell_coadds(center, optical_element, radius=size / np.sqrt(2) + 1 * u.arcsec)
@@ -196,6 +228,14 @@ def make_cutout(
     if repeated:
         raise ValueError(f"More than one {optical_element} mosaic for skycell(s) {repeated}; "
                          "choose the tiles and call cutout_from_tiles")
+
+    def load(name: str) -> Tile:
+        tile = load_tile(name, array, cache_dir)
+        if background is not None:
+            context = load_tile(name, "context", cache_dir).pixels
+            tile.correction = background.correction(name, context).astype(np.float32)
+        return tile
+
     with ThreadPoolExecutor(max_workers=4) as pool:
-        tiles = list(pool.map(lambda n: load_tile(n, array, cache_dir), names))
+        tiles = list(pool.map(load, names))
     return cutout_from_tiles(tiles, center, size)

@@ -19,12 +19,24 @@ Three filters meet the target. F062 just misses it at one tile edge.
 
 **B. Steps inside tiles: real, larger, and not fixed by step 2.**
 - The straight diagonal edges in the colour maps follow the outlines of individual exposures. Following 6 of them gives colour steps 3 to 5 times larger than control lines placed where no outline runs.
-- The steps shrink where the galaxy is brighter, so they are mostly a fixed amount of light (background), not a fixed percentage (detector sensitivity). A small percentage part can't be ruled out.
-- The worst is about 0.08 mag in F062−F158, at a brightness of 0.12 to 0.22 MJy/sr. That equals about 25.3 mag/arcsec² if it is all in F158, or 26.3 if it is all in F062. We don't yet know which filter it comes from.
+- **Corrected 2026-12-23:** we first called these "mostly background." A closer fit, splitting each step into a fixed amount and a fixed percentage and comparing three filters, shows both:
+  - **F158 has a fixed-amount step** of about 0.004 MJy/sr (about 26.5 mag/arcsec²) on three of the five edges measured. It shows up with opposite signs in F062−F158 and F158−F213, and vanishes in F062−F213, which points to F158.
+  - **F062 has a percentage step** of about 3% on two of the five edges. It shows up in both colours that use F062 and not in F158−F213.
+  - The evidence is moderate. A few control lines reach about 2%, so the quoted fit errors are too small.
 - Giving each exposure one agreed level barely changes these steps.
-- In six F158 tiles farther out, a fit for the same kind of step did no better than a deliberately wrong control. So the problem may be worst near the galaxy, perhaps because its light confuses the archive's matching (**assumed**, not tested).
+- In six F158 tiles farther out, a fit for fixed-amount steps did no better than a deliberately wrong control. So the F158 problem may be worst near the galaxy. The cause is unknown.
 
-**What this changes:** step 3 below fixes A only. For B, the levels must come from the pixels themselves: either solve for each exposure's offset from the steps along its edges, or go to the fallback and rebuild from the L2 exposures, modelling the galaxy at the same time.
+### What causes each one
+
+| Problem | Cause | Status |
+|---|---|---|
+| A. Between tiles | The pipeline's `match` method finds one correction per image from overlaps ([romancal docs](https://roman-pipeline.readthedocs.io/en/latest/roman/skymatch/description.html)). It was run separately for each tile. | Verified for these tiles |
+| B. Percentage, F062 | Detectors not yet calibrated to exactly the same sensitivity. STScI reports ice on the detectors during commissioning, with sensitivity that varies by wavelength and position ([considerations page](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/commissioning-data-considerations)). | **Assumed**; a candidate |
+| B. Fixed amount, F158 | One number per exposure can't describe a background that slopes or is disturbed near a bright galaxy. | **Assumed**; a candidate |
+
+STScI's considerations page doesn't mention seams or detector edges.
+
+**What this changes:** step 3 below fixes A only. B needs two corrections: a sensitivity factor per detector and an offset per exposure. Both are easiest to measure on the individual L2 exposures, before stacking, so the Nexus is the likely place for it.
 
 ## Problem
 

@@ -61,4 +61,6 @@ Oldest first, so it reads as a story.
 
 **Then the control experiments earned their keep.** The first two tests for steps inside the tiles proved nothing: a deliberately wrong version did just as well. Only the third, following each edge and watching how the step changed with brightness, gave an answer. The steps inside the tiles are real, they are bigger, and the neat fix doesn't touch them.
 
-**Lesson about working with agents:** ask for the control, not just the result. "It improved the fit" sounded convincing until the wrong answer improved it too.
+**Then a simple question overturned the conclusion.** The owner asked what actually *causes* the lines. Checking the documentation to answer it exposed a hole in the AI's reasoning, and a recheck split the inside steps into two different faults in two different filters.
+
+**Lesson about working with agents:** ask "why?" even after the answer sounds settled. And ask for the control, not just the result. "It improved the fit" sounded convincing until the wrong answer improved it too.

@@ -101,7 +101,7 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 | The step changes along the seam, by up to 0.002 MJy/sr, so one constant per tile won't fully remove it. | Verified (computed) |
 | **Cause of the seams:** each tile sets its own background level for the exposures in it, so an exposure shared by two tiles gets two different levels. For all six pairs of tiles, the median difference in those header levels predicts the measured step: right sign, and within about 0.0005 MJy/sr. Applied pixel by pixel, the levels leave at most 0.00013 MJy/sr in any 250-pixel segment, in all four filters (2026-12-23). | Verified (header levels against measured steps, F158) |
 | Steps are worst in F213: up to 0.026 MJy/sr, against 0.0024 in F158 and 0.0056 in F062. | Verified (computed) |
-| Straight diagonal edges also cross tiles in the F062/F158 colour map. They follow the outlines of individual exposures, and are mostly a background offset. | Verified 2026-12-23; see `docs/seams-plan.md` |
+| Straight diagonal edges also cross tiles in the F062/F158 colour map. They follow the outlines of individual exposures, and look like a mix of a background offset (F158) and a sensitivity difference of about 3% (F062). | Outlines verified 2026-12-23; the split is moderate evidence, see `docs/seams-plan.md` |
 | Each L3 file's `context` array records which exposures went into each pixel (typically 12 of 44 in the centre tile). | Verified (file) |
 
 **Why it matters for M2:** the faintest known loops are about 29 to 30 mag/arcsec² in visible light (g and r bands). F158 is infrared, so the two aren't directly comparable, but seams of 27 to 29 are a serious source of false straight edges. Faint-light work needs a plan for them.

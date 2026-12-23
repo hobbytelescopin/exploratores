@@ -4,6 +4,16 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-23
 
+### After the pause: flag edges, track quality, return to M2
+- **Decision (owner):** Keep the tile correction as an option with a safeguard. Park the detector-edge and slope corrections and watch STScI's calibration. Mark edges in every cutout and distrust features that lie along them. Chart quality over time. Return to M2.
+- **Built:**
+  - The tile correction is rejected, with a flag, if it would make the worst seam bigger.
+  - Every cutout from `make_cutout` carries a mask of detector and tile edges, and plain-language `flags`. `edge_overlap` tests whether a feature sits on edges more than chance would explain.
+  - `qc.py` measures 12 fixed blank-sky tiles and logs them in `docs/qc/edge-history.csv` with the calibration version.
+- **Metric chosen:** the *size* of the jump at detector edges, not the number of flags. Every stack has edges, so the count can't fall; the size can.
+- **Two tracks, never mixed:** data quality (Roman) and false alarms on known-empty sky and planted features (our tool). Thresholds are not changed to make either trend look better.
+- **Open:** the false-alarm rate can't be measured until there is a detector. Downloaded tiles are cached by name, so a reprocessed tile needs the cache cleared; `qc.py` always fetches fresh copies.
+
 ### Pause to assess the pipeline
 - **Decision:** The owner paused development to ask whether the image corrections are worth it, and whether they still make sense as Roman's calibration improves. No code was changed.
 - **What we checked:**

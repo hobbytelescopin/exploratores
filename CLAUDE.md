@@ -62,6 +62,7 @@ CLAUDE.md
 docs/
   project-brief.md
   architecture.md            scaling vision: parallel workers and agents
+  qc/edge-history.csv        artifact size over time, by calibration version
   seams-plan.md              plan for background steps between and inside tiles
   ngc1316-known-features.md  answer key for the known-answer test
   owner-profile.md
@@ -77,7 +78,8 @@ src/exploratores/
   access.py     data discovery and streaming
   cutouts.py
   background.py
-  artifacts.py
+  artifacts.py              edge masks and edge-jump meter
+  qc.py                     quality history on fixed tiles
   scoring.py
   crossmatch.py
   review.py     AI review prompts and calls

@@ -18,7 +18,7 @@ import json
 import os
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import astropy.units as u
@@ -28,6 +28,7 @@ from astropy.wcs import WCS
 from astroquery.mast import MastMissions
 
 from exploratores.access import find_skycell_coadds, open_coadd, parse_product_name
+from exploratores.artifacts import detector_edges
 from exploratores.background import BackgroundSolution
 
 # What defines a pixel grid. Tiles must agree on all of these to be joined.
@@ -42,6 +43,7 @@ class Tile:
     pixels: np.ndarray  # indexed [y, x]
     info: dict  # the _GRID_KEYS plus x_ref, y_ref
     correction: np.ndarray | None = None  # amount to add to each pixel; pixels stay untouched
+    edges: np.ndarray | None = None  # mask of pixels close to a detector edge
 
     @property
     def x0(self) -> int:
@@ -72,6 +74,8 @@ class Cutout:
     n_negative: int  # the sky is not subtracted in L3 "data", so these are suspect
     correction: np.ndarray | None = None  # what was added; pixels - correction = as delivered
     seams_before: list[Seam] | None = None  # the seams without the correction
+    edges: np.ndarray | None = None  # mask: near a detector edge or a join between tiles
+    flags: list[str] = field(default_factory=list)  # quality warnings, in plain language
 
 
 def load_tile(file_set_name: str, array: str = "data", cache_dir: str | Path | None = None) -> Tile:
@@ -142,7 +146,9 @@ def cutout_from_tiles(tiles: list[Tile], center: SkyCoord, size: u.Quantity) -> 
 
     Where tiles overlap, the first tile in the list is used, and later ones
     only fill pixels it doesn't have. Pixels no tile covers are NaN. If the
-    tiles carry corrections, they are applied to the cutout, not to the tiles.
+    tiles carry corrections, they are applied to the cutout, not to the tiles,
+    and only if they make the worst seam smaller. If not, the cutout keeps the
+    delivered pixels and says so in ``flags``.
     """
     if not tiles:
         raise ValueError("No tiles given")
@@ -164,6 +170,9 @@ def cutout_from_tiles(tiles: list[Tile], center: SkyCoord, size: u.Quantity) -> 
 
     out = np.full((n, n), np.nan, dtype=np.float32)
     added = np.zeros((n, n), dtype=np.float32) if corrected else None
+    know_edges = all(tile.edges is not None for tile in tiles)
+    edges = np.zeros((n, n), dtype=bool)
+    source_tile = np.full((n, n), -1)
     used = []
     for tile in tiles:
         ny, nx = tile.pixels.shape
@@ -180,23 +189,54 @@ def cutout_from_tiles(tiles: list[Tile], center: SkyCoord, size: u.Quantity) -> 
             if corrected:
                 amount = tile.correction[y0 - tile.y0 : y1 - tile.y0, x0 - tile.x0 : x1 - tile.x0]
                 added[y0 - bottom : y1 - bottom, x0 - left : x1 - left][fill] = amount[fill]
+            if know_edges:
+                near = tile.edges[y0 - tile.y0 : y1 - tile.y0, x0 - tile.x0 : x1 - tile.x0]
+                edges[y0 - bottom : y1 - bottom, x0 - left : x1 - left][fill] = near[fill]
+            source_tile[y0 - bottom : y1 - bottom, x0 - left : x1 - left][fill] = len(used)
             used.append(tile)
 
     def seams(corrected: bool) -> list[Seam]:
         found = [_measure_seam(a, b, corrected) for i, a in enumerate(used) for b in used[i + 1 :]]
         return [s for s in found if s is not None]
 
+    flags = []
+    before = after = seams(False)
     if corrected:
-        out = out + added
+        after = seams(True)
+        worst = lambda found: max((abs(s.step) for s in found), default=0.0)  # noqa: E731
+        if worst(after) > worst(before):
+            flags.append(f"background correction rejected: worst seam would go from {worst(before):.5f} "
+                         f"to {worst(after):.5f}")
+            corrected, after, added = False, before, None
+        else:
+            out = out + added
+
+    missing, n_negative = float(np.isnan(out).mean()), int((out < 0).sum())
+    if missing > 0.001:
+        flags.append(f"{missing:.1%} of pixels have no data")
+    if n_negative:
+        flags.append(f"{n_negative} negative pixels")
+    if know_edges:
+        for size in range(1, 11):  # mark 10 pixels either side of a join between tiles
+            across = (source_tile[:, size:] != source_tile[:, :-size]) & (source_tile[:, size:] >= 0) & (source_tile[:, :-size] >= 0)
+            down = (source_tile[size:] != source_tile[:-size]) & (source_tile[size:] >= 0) & (source_tile[:-size] >= 0)
+            edges[:, size:] |= across
+            edges[:, :-size] |= across
+            edges[size:] |= down
+            edges[:-size] |= down
+        if edges.any():
+            flags.append(f"{edges.mean():.0%} of pixels are near a detector or tile edge")
     return Cutout(
         pixels=out,
         wcs=_grid_wcs(first, left, bottom),
         tiles=[t.name for t in used],
-        seams=seams(corrected),
-        missing_fraction=float(np.isnan(out).mean()),
-        n_negative=int((out < 0).sum()),
+        seams=after,
+        missing_fraction=missing,
+        n_negative=n_negative,
         correction=added,
-        seams_before=seams(False) if corrected else None,
+        seams_before=before if corrected else None,
+        edges=edges if know_edges else None,
+        flags=flags,
     )
 
 
@@ -214,7 +254,8 @@ def make_cutout(
     is a download of about 100 MB, so set ``cache_dir`` when repeating work.
 
     With ``background`` (from ``background.solve_field``, same filter), the steps
-    between tiles are removed. Steps along detector edges inside tiles remain.
+    between tiles are removed. Steps along detector edges inside tiles remain;
+    ``edges`` in the result marks where they can be.
     """
     if background is not None and array != "data":
         raise ValueError('A background correction only makes sense for array="data"')
@@ -231,8 +272,9 @@ def make_cutout(
 
     def load(name: str) -> Tile:
         tile = load_tile(name, array, cache_dir)
+        context = load_tile(name, "context", cache_dir).pixels
+        tile.edges = detector_edges(context)
         if background is not None:
-            context = load_tile(name, "context", cache_dir).pixels
             tile.correction = background.correction(name, context).astype(np.float32)
         return tile
 

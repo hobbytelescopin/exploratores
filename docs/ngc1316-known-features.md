@@ -64,6 +64,35 @@ Distances are measured from the galaxy centre. In the Notes column, "new in I17"
 | Whether Roman's ~1.8 h (F158) is deep enough to see 29–30 mag/arcsec² features | **Open.** VST reached μg ≈ 31 with ground-based imaging. Roman sees in the infrared with a different sky background. Expect the faintest loops (L5 knots, L6–L9) to be hardest. |
 | `max_exposure_time` is the deepest pixel in a tile, not a typical one | **Assumed** reading of the field; typical depth could be lower |
 
+**Correction, 2026-12-23:** reading I17 §VI and Fig. 10 directly shows that it does describe two "shell-like features" west of the centre, at about 2.7′ and 3.5′. The paragraph above predates that.
+
+## Positions
+
+*Added 2026-12-23.* Read by eye from I17 Fig. 2 and Fig. 10, then converted to arcminutes from the galaxy's centre. Expect errors of a few tenths of an arcminute. Fig. 2's scale was checked against the known positions of NGC 1316 and NGC 1317 (both within 0.1′). Fig. 10's was checked against distances in the text (O1 at 1.6′, shells at 2.7′ and 3.5′; ours are 1.7′, 2.6′ and 3.4′).
+
+| Feature | Where (arcmin from the centre) | Distance | In the four central tiles? |
+|---|---|---|---|
+| Plume | centre 2.2 W, 2.2 N; about 3.3′ long as outlined in Fig. 10 | 3.1′ | yes |
+| Inner and outer shell | 2.4 W, 0.9 N and 3.2 W, 0.8 N | 2.6′ and 3.4′ | yes |
+| O1 | 0.4 W, 1.6 S | 1.7′ | yes |
+| L1 | band from 1 W, 5.5 S to 9 W, 0 N | 5.5′ to 9′ | no |
+| L2 | arc centred near 9 E, 0 N | 7.5′ to 10′ | no |
+| L4 | arc near 6 E, 1 S | 5.6′ to 6.3′ | no |
+| Sharp boundaries | from 3.6 E, 7.6 S to 6.6 W, 6.5 S | 7.7′ to 9.3′ | no |
+
+**L1 and L2 are not bright inner features,** as the list below assumed. In Fig. 2 the light there is very roughly 27 to 28.5 mag/arcsec² in g (read by eye). They stay "must find," but expect them to be hard.
+
+## Results so far
+
+| Feature | Test | Result |
+|---|---|---|
+| Dust lanes | Light lost falls with wavelength (`notebooks/learn/02_colour.ipynb`) | **Found** |
+| Plume, extra light | Compared with the smooth galaxy at the published position: +43% in F062, +36% in F158. The same region at 29 other angles never exceeds +10%. It is no more on edges than chance (6% and 6%). Holds with and without the seam correction. | **Found** |
+| Plume, bluer colour | Bluer than most control angles, but its close neighbours are nearly as blue, and the order changes with the seam correction | **Not shown** |
+| Shells | Extra light near both positions, by eye only | Not tested yet |
+| O1 | +2%, within the control range of −6% to +6% | **Not detected by this test**, though a patch is visible by eye |
+| L1, L2, sharp boundaries, NGC 1317 | Outside the four central tiles | Not tested yet |
+
 ## Scope for the known-answer test
 
 Approved by the owner on 2026-12-22, to be refined as results come in.

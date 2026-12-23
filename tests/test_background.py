@@ -165,3 +165,25 @@ def test_correction_removes_fornax_seams(tmp_path):
     cut = make_cutout(target, "F158", 60 * u.arcsec, cache_dir=cache, background=solution)
     assert max(abs(s.step) for s in cut.seams_before) > 0.002
     assert max(abs(s.step) for s in cut.seams) < 0.0001
+
+
+def test_correction_that_makes_seams_worse_is_rejected():
+    tiles, _ = simulated_field(loop=0)
+    for tile in tiles:
+        tile.correction = -tile.correction  # the wrong way round
+    cut = field_cutout(tiles)
+    assert cut.correction is None
+    assert any("rejected" in flag for flag in cut.flags)
+    for tile in tiles:
+        tile.correction = None
+    np.testing.assert_array_equal(cut.pixels, field_cutout(tiles).pixels)
+
+
+def test_consistent_records_need_no_correction():
+    # If the archive starts using one level per exposure, the correction must vanish.
+    levels = {f"exp{i}": 0.001 * i for i in range(10)}
+    records = [ExposureLevels(f"tile{k}", names, np.array([levels[n] for n in names]))
+               for k, names in enumerate([[f"exp{i}" for i in range(s, s + 6)] for s in (0, 2, 4)])]
+    solution = BackgroundSolution.from_levels(records)
+    for r in records:
+        np.testing.assert_allclose([solution.common[e] for e in r.exposures], r.levels, atol=1e-6)

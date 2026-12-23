@@ -2,7 +2,7 @@
 
 *Approved 2026-12-22. Problem A fixed 2026-12-23. Problems B and C are open.*
 
-**Paused 2026-12-23** to assess whether B and C are worth doing now. See `docs/decisions.md`.
+**B and C are parked (2026-12-23, owner's decision).** Edges are flagged in every cutout instead, and their size is tracked in `docs/qc/edge-history.csv`. See `docs/decisions.md`.
 
 ## Status
 

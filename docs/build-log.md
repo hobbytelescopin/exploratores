@@ -74,3 +74,7 @@ Oldest first, so it reads as a story.
 The first answer was reassuring. The fix we built reads the archive's own records, so it fades to nothing if those become consistent. The second was a correction to the AI's course. It had been about to spend two more rounds perfecting one enormous galaxy, when the real targets are small ones where most of this matters far less. The better idea was cheaper: don't fix every line, just know where the lines are and distrust anything that sits on one.
 
 **Lesson about working with agents:** an agent will happily keep solving the problem in front of it. Someone has to ask whether it's still the right problem.
+
+**Question: can we chart our quality over time?** The owner's idea: as Roman's calibration improves, our warning flags should become rarer, so plot them. The refinement: count is the wrong measure, because every stacked image has edges. Their *size* is what should shrink. Twelve patches of empty sky are now the yardstick. The other half of the idea is to measure our own false alarms separately, so a better telescope can't hide a worse tool.
+
+**First known feature recovered.** The plume, a streak of light north-west of the core, turned up exactly where a 2017 paper put it. The same test at 29 other positions found nothing like it. A colour prediction made at the same time did not hold up, and is logged as not shown.

@@ -4,6 +4,12 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### Stream mosaics with astroquery's get_product; network tests opt-in
+- **Decision:** `src/exploratores/access.py` opens L3 mosaics with `MastMissions.get_product`, STScI's documented route, not hand-rolled S3 code. Added the `fsspec` and `aiohttp` dependencies it needs. Tests that call MAST are marked `network` and skipped by default (`uv run pytest -m network` runs them).
+- **Reason:** It's the route STScI supports and keeps reading lazy: about 5 MB to read a 507 MB file's metadata. Marking network tests keeps the default suite fast and offline, while still letting the archive tests run on demand.
+- **Also:** The project is now an installable package (`src/exploratores/`, built with `uv_build`), so tests and notebooks can `import exploratores`.
+- **Open:** How to install the package in the Nexus kernel. Whether astroquery 0.4.12 can stream the Parquet catalogs.
+
 ### Repo made public
 - **Decision:** The owner made the GitHub repo public on 2026-12-22, earlier than milestone M4 planned. This was deliberate.
 - **Check before logging:** No personal email appears anywhere in the git history, every commit's author is the noreply address, and no data, `.env`, key or token files are tracked.
@@ -14,7 +20,7 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 - **Decision:** The Roman Research Nexus cloned the repo (then private) over HTTPS using a fine-grained personal access token named `roman-nexus-read`. It works only on `exploratores`, has Contents: Read-only (plus the required Metadata: Read-only), and expires after 90 days, on about 2027-03-22. In the Nexus, git holds the token in memory only (`credential.helper 'cache --timeout=28800'`). The token is never put in a URL, a file or the repo.
 - **Reason:** Least privilege. A leaked token could only read this one repo, which contains no data or secrets. Workflow: write code locally and push from the PC; `git pull` and run in the Nexus.
 - **Verified:** The owner cloned the repo in the Nexus with it on 2026-12-22.
-- **Open:** Renew the token before about 2027-03-22. Pushing from the Nexus would need a separate read-write decision.
+- **Closed:** The owner deleted the token on 2026-12-22 after making the repo public, so there is nothing to renew. Pushing from the Nexus would still need a separate read-write decision.
 
 ### No quiz questions; plain-English session summary instead
 - **Decision:** Drop the two quiz questions after teaching and at session end. `/session-end` now writes a plain-English, step-by-step summary of everything done in the session, saved in `docs/session-log.md`.

@@ -9,7 +9,10 @@ import sys
 
 import pytest
 
-REQUIRED_PACKAGES = ["roman_datamodels", "asdf", "astropy", "astroquery", "photutils"]
+REQUIRED_PACKAGES = [
+    "roman_datamodels", "asdf", "astropy", "astroquery", "photutils",
+    "fsspec", "aiohttp",  # needed to stream ASDF files from MAST
+]
 
 
 def test_python_version():

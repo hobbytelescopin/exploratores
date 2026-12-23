@@ -58,3 +58,21 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 - **Query tool:** astroquery 0.4.12, `MastMissions(mission="roman")`.
 
 **How the query was run:** a cone search `query_region` with a 0.3° radius around NGC 1316, which MAST resolves to RA 50.67412°, Dec −37.20820°, on 2026-12-22. It returned 1610 rows: 1330 detector rows and 280 skycell rows. Metadata only; nothing was downloaded.
+
+---
+
+## Streaming L3 mosaics (how `access.py` opens files)
+
+*Checked 2026-12-22.*
+
+| Fact | Status |
+|---|---|
+| STScI's documented route is `MastMissions(mission="roman").get_product(filename)`, then `roman_datamodels.open(...)`. All Roman data is public, so no MAST token is needed. | Verified (source: [data discovery and access tutorial](https://spacetelescope.github.io/roman_notebooks/notebooks/data_discovery_and_access/data_discovery_and_access.html)) |
+| In astroquery 0.4.12, `get_product` opens an ASDF file through `fsspec` over HTTPS in 1 MB blocks, fetching blocks only when they're read. It needs the `fsspec` and `aiohttp` packages, and recommends `gwcs` and `lz4` (installed with roman_datamodels). | Verified (astroquery source code) |
+| Opening the 507 MB F158 mosaic and reading its metadata and image shape took about 7 s from a home PC and transferred 5,250,177 bytes (about 1% of the file). | Verified (query, from the local PC, not the Nexus) |
+| It works from outside the Nexus too. Nexus matters for speed when reading many full files, not for access. | Verified (query) |
+| Opened model type: `MosaicModel`. `meta.product_type` = `p_visit_coadd`. | Verified (query) |
+| Useful metadata paths: `meta.observation.program` (1060), `meta.instrument.optical_element` ('F158'), `meta.wcsinfo.skycell_name`, `meta.wcsinfo.image_shape`, `meta.coadd_info` (exposure times, first/last/mean time), `meta.resample.members` (the L2 detector files stacked into the mosaic), `meta.cal_step` (processing steps run). | Verified (query) |
+| The F158 mosaic has `coadd_info.exposure_time` = 5001 s, but `max_exposure_time` = 6489 s. The first is presumably typical, the second the deepest pixel. | Meaning **assumed**; check the Roman docs before using either for noise estimates |
+| The Nexus uses a "Roman Research Nexus {version}" kernel with Roman software preinstalled, and home directories persist. How to install our own package there isn't documented on the pages read. | Verified (source: [Nexus page](https://roman-docs.stsci.edu/data-handbook/roman-research-nexus)); install method **open** |
+| The tutorial says astroquery 0.4.12 cannot stream the Parquet catalogs, and the Nexus uses a newer beta astroquery. | Per the tutorial; **not yet tested** by us |

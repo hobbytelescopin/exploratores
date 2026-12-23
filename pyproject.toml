@@ -3,9 +3,11 @@ name = "exploratores"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "aiohttp>=3.14.5",
     "asdf>=6.0.0",
     "astropy>=8.0.3",
     "astroquery>=0.4.12",
+    "fsspec>=2026.9.0",
     "photutils>=3.1.1",
     "roman-datamodels>=1.2.0",
 ]
@@ -14,3 +16,13 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
 ]
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+# Tests marked "network" talk to MAST over the internet. They are skipped by
+# default; run them with:  uv run pytest -m network
+markers = ["network: needs internet access to MAST (run with -m network)"]
+addopts = "-m 'not network'"

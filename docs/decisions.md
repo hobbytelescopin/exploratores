@@ -4,6 +4,12 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### Local Python moved from 3.12 to 3.13 to match the Nexus
+- **Decision:** Pin Python 3.13 in `.python-version`, `requires-python = ">=3.13"` in `pyproject.toml`, and assert 3.13 in `tests/test_environment.py`. The local interpreter is CPython 3.13.18, the same as the Nexus.
+- **Reason:** Code tested on one Python version and run on another can behave differently. The Nexus runs 3.13.18 (seen in its pytest header).
+- **Verified:** After `uv sync`, all 16 tests pass locally (14 offline, 2 network).
+- **Closes:** the 2026-12-18 open item to check the Nexus Python version.
+
 ### Milestone M1 met: Fornax A mosaic streamed and checked in the Nexus
 - **Result:** In the Roman Research Nexus, `PYTHONPATH=src python -m pytest -m network -v tests/test_access.py` gave 2 passed in 9.20 s. One test found the NGC 1316 F158 mosaic; the other opened it and confirmed program 1060, filter F158 and shape 5000 x 5000.
 - **Nexus environment (seen in the pytest header):** conda environment `RomanNexus-2026.3` at `/opt/conda/envs/RomanNexus-2026.3`, **Python 3.13.18**, pytest 9.1.1. Running with `PYTHONPATH=src` works without installing anything into the Nexus environment.

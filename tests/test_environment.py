@@ -16,8 +16,8 @@ REQUIRED_PACKAGES = [
 
 
 def test_python_version():
-    # Must match .python-version, which should match the Roman Research Nexus.
-    assert sys.version_info[:2] == (3, 12)
+    # Must match .python-version and the Roman Research Nexus (Python 3.13.18).
+    assert sys.version_info[:2] == (3, 13)
 
 
 @pytest.mark.parametrize("name", REQUIRED_PACKAGES)

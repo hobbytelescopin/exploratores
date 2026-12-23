@@ -4,11 +4,16 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### Milestone M1 met: Fornax A mosaic streamed and checked in the Nexus
+- **Result:** In the Roman Research Nexus, `PYTHONPATH=src python -m pytest -m network -v tests/test_access.py` gave 2 passed in 9.20 s. One test found the NGC 1316 F158 mosaic; the other opened it and confirmed program 1060, filter F158 and shape 5000 x 5000.
+- **Nexus environment (seen in the pytest header):** conda environment `RomanNexus-2026.3` at `/opt/conda/envs/RomanNexus-2026.3`, **Python 3.13.18**, pytest 9.1.1. Running with `PYTHONPATH=src` works without installing anything into the Nexus environment.
+- **Open:** Local Python is pinned to 3.12, but the Nexus runs 3.13. `tests/test_environment.py` asserts 3.12, so it would fail there. Decide whether to move the local pin to 3.13 to match.
+
 ### Stream mosaics with astroquery's get_product; network tests opt-in
 - **Decision:** `src/exploratores/access.py` opens L3 mosaics with `MastMissions.get_product`, STScI's documented route, not hand-rolled S3 code. Added the `fsspec` and `aiohttp` dependencies it needs. Tests that call MAST are marked `network` and skipped by default (`uv run pytest -m network` runs them).
 - **Reason:** It's the route STScI supports and keeps reading lazy: about 5 MB to read a 507 MB file's metadata. Marking network tests keeps the default suite fast and offline, while still letting the archive tests run on demand.
 - **Also:** The project is now an installable package (`src/exploratores/`, built with `uv_build`), so tests and notebooks can `import exploratores`.
-- **Open:** How to install the package in the Nexus kernel. Whether astroquery 0.4.12 can stream the Parquet catalogs.
+- **Open:** How to install the package in the Nexus kernel (for now `PYTHONPATH=src` works). Whether astroquery 0.4.12 can stream the Parquet catalogs.
 
 ### Repo made public
 - **Decision:** The owner made the GitHub repo public on 2026-12-22, earlier than milestone M4 planned. This was deliberate.

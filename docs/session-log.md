@@ -2,6 +2,38 @@
 
 Newest first. One entry per session. (The 2026-12-18 setup session has no entry; see `docs/decisions.md` for what it did.)
 
+## 2026-12-22 (second session: milestone M1)
+
+**Goal:** Stream one Fornax A mosaic (skycell `052m38x64y60`, F158) from the archive in the Nexus, and check its metadata with a test.
+
+**Outcome:** Done. Milestone M1 met: 2 network tests passed in the Nexus (9.20 s), and all 16 tests pass locally.
+
+**Summary:**
+1. **Found STScI's way to open files from the cloud.** Their tutorials use astroquery's `get_product` and then `roman_datamodels.open`. Reading astroquery's code showed it fetches the file in 1 MB chunks, and only the chunks you touch. This is *lazy loading*: like opening a huge file whose pages arrive only when you turn to them. It needed two small libraries, `fsspec` and `aiohttp`.
+2. **Tried it from your PC.** Opening the 507 MB mosaic and reading its metadata transferred 5.25 MB (about 1%) in about 7 s. So the data is reachable from anywhere. The Nexus will matter for speed when we read many full images.
+3. **Made the project an installable package** (`src/exploratores/`), so tests and notebooks can `import exploratores`. It's like adding a folder to MATLAB's path permanently.
+4. **Wrote `access.py`** with three functions:
+   - `parse_product_name` splits a file name into program, tile, filter and type.
+   - `find_skycell_coadds` finds the mosaics near a target, nearest first.
+   - `open_coadd` opens one mosaic lazily.
+5. **Wrote tests in two groups.**
+   - *Offline* tests run every time and check file-name parsing.
+   - *Network* tests run only when asked (`-m network`) and check the real Fornax file against the values from the first session's archive search.
+   - The offline tests caught a bug: my file-name pattern assumed a fixed number of digits in tile names, and STScI's own example breaks that.
+6. **Ran it in the Nexus.** You pulled the code and ran the network tests there, and both passed. The test output also showed the Nexus runs **Python 3.13**, while we pinned 3.12 on the PC. That answers an open question from Dec 18 and raises a small decision (below).
+
+**Changes:** `src/exploratores/__init__.py`, `src/exploratores/access.py` (new); `tests/test_access.py` (new); `tests/test_environment.py` (also checks fsspec, aiohttp); `pyproject.toml` (build system, `network` test marker, new dependencies); `uv.lock`; `docs/roman-data-notes.md` (streaming facts); `docs/decisions.md`.
+
+**Open questions:**
+- Move the local Python pin from 3.12 to 3.13 to match the Nexus?
+- What does `coadd_info.exposure_time` (5001 s) mean, compared with `max_exposure_time` (6489 s)?
+- Can astroquery 0.4.12 stream the Parquet catalogs? The tutorial says no.
+- How far out do NGC 1316's shells reach in the literature? That decides which tiles the known-answer test needs.
+
+**Parking lot:** Start the `docs/taste/` reference image set.
+
+**Suggested next goal:** Align Python versions (a small fix). Then, for M2, research the published shell extents of NGC 1316. After that comes the rule 6 teaching notebook on cutouts and sky coordinates, before any cutout code.
+
 ## 2026-12-22
 
 **Goal:** Find which public Roman observation covers Fornax A (NGC 1316), and in which filters.

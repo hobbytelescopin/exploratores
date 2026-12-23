@@ -42,6 +42,12 @@ Oldest first, so it reads as a story.
 
 **A turning point: the joins between tiles may be brighter than what we're hunting.** Each tile's background is a hair different. The steps are invisible in a normal picture, but comparable to or brighter than the faintest loops. Finding faint features may turn out to be mostly a background problem.
 
+**Question: does being unable to tell red from green matter here?** It sounds like a side issue and turned out to be a lesson in what astronomical colour is: a choice for pictures, a number for measurements. Every figure now works without red against green.
+
+**First physics result.** The dark wisps near the core lose about 18% of the light in the shortest filter and under 4% in the longest, as dust should. The prediction was written down before measuring.
+
+**Detective work on the seams.** The guess was that each tile sets its own background. The file headers listed the levels, and they predicted all six measured steps.
+
 **Mistakes worth telling:**
 - The AI wrote that faint features were "1000 to 2500 times fainter" than the sky. Running the arithmetic gave 630 to 1600.
 - The AI said streaming fetches only the pixels you touch. The files turned out to be compressed in blocks of about 100 MB, so one pixel costs the whole block.

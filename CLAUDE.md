@@ -28,7 +28,8 @@ The full brief is in `docs/project-brief.md`. Read it when a task touches scope,
 8. **Never commit data or secrets.** No Roman data files, cutouts in bulk, `.env` files or API keys in the repo.
 9. **Cost discipline.** Use the cheapest model that passes the gold test set. Ask before any single run that could spend more than $1 of API credits.
 10. **Log decisions.** When a decision is made, add it to `docs/decisions.md` with the date and reason. At the end of a session, summarize what changed and what's open.
-11. **Keep the build log.** `docs/build-log.md` is the informal story of the project: big questions, architecture ideas, turning points, surprises. Add to it at a loose cadence, usually at session end, never per command. The repo is public, so keep personal details out.
+11. **Readable figures.** Every figure must work without telling red from green: use cividis or similar for maps, and pair each colour composite with a blue-yellow version. Never rely on colour alone.
+12. **Keep the build log.** `docs/build-log.md` is the informal story of the project: big questions, architecture ideas, turning points, surprises. Add to it at a loose cadence, usually at session end, never per command. The repo is public, so keep personal details out.
 
 ## Environment
 
@@ -61,6 +62,7 @@ CLAUDE.md
 docs/
   project-brief.md
   architecture.md            scaling vision: parallel workers and agents
+  seams-plan.md              plan for background steps between and inside tiles
   ngc1316-known-features.md  answer key for the known-answer test
   owner-profile.md
   decisions.md

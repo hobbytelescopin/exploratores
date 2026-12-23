@@ -4,6 +4,10 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-22
 
+### Figures must be readable without telling red from green
+- **Decision:** Maps use a dark-to-light, blue-to-yellow scale such as cividis. Every standard colour composite is paired with a blue-yellow version. Charts and explanations never rely on colour alone.
+- **Reason:** Red-green colour blindness is common, and the digests are meant to be public. The filter-to-colour choice is arbitrary for infrared data, so little is lost.
+
 ### Cutouts join tiles without changing pixel values; seams are reported
 - **Decision:** `src/exploratores/cutouts.py` joins neighbouring tiles by an exact shift and leaves every pixel value as delivered. Each cutout reports the brightness step at every seam, the fraction of missing pixels and the number of negative pixels. It refuses to join tiles on different grids, or to choose between two mosaics of the same tile.
 - **Reason:** The tiles share a grid, so resampling isn't needed. Correcting the seams would hide a real limit of the data (rule 5), and a single constant per tile doesn't fix them.

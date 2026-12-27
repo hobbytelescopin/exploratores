@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, decision, reason, and anything still open.
 
+## 2026-12-27
+
+### Continue the project in Claude Code cloud sessions
+- **Decision:** make a fresh clone of the repo enough to work from. `CLAUDE.md` now holds setup, status, limits and next steps, and the scripts behind the M2 results moved from a temporary folder into `analysis/fornax_a/`.
+- **Reason:** cloud sessions start from the GitHub repo and see nothing else on the PC.
+- **The repo stays public** (owner's decision). An old GitHub username was removed from the current files; the owner chose not to rewrite the history for it.
+- **Open:** the first cloud session has not been tried.
+
 ## 2026-12-23
 
 ### Scope review, and a second track: a gallery of beautiful galaxies
@@ -149,7 +157,7 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 ### Git identity: GitHub noreply address
 - **Decision:** Author commits with GitHub's private noreply address, not a personal email.
 - **Reason:** Keeps the personal email out of the history, which matters if the repo goes public (milestone M4).
-- **Identity:** name `hobbytelescopin`, email `370584738+hobbytelescopin@users.noreply.github.com` (set in the global Git config). The account was renamed from `cadenspeakman-cpu`; it is one account.
+- **Identity:** name `hobbytelescopin`, email `370584738+hobbytelescopin@users.noreply.github.com` (set in the global Git config). The account was renamed once; it is one account.
 
 ### History rewritten to remove the personal email
 - **Decision:** Rewrite the two starter commits (made on the GitHub website, authored with the personal email) to use the noreply address, and force-push.

@@ -5,7 +5,7 @@ disable-model-invocation: true
 
 # Session start
 
-1. Read `CLAUDE.md`, `docs/owner-profile.md`, the latest entry in `docs/session-log.md` and the recent entries in `docs/decisions.md`. If a file doesn't exist yet, say so and continue.
+1. Run `git pull` if the working tree is clean, so work from other machines and cloud sessions is included. If it isn't clean, tell the owner first. Then read `CLAUDE.md`, `docs/owner-profile.md`, the latest entry in `docs/session-log.md` and the recent entries in `docs/decisions.md`. If a file doesn't exist yet, say so and continue.
 2. Tell the owner where we left off in three short bullets: what was done last time, what's open, and the suggested next goal.
 3. Ask for the session card if the owner hasn't given it. Offer a suggested goal from the open items.
 

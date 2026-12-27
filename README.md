@@ -14,7 +14,7 @@ Plain code does the heavy lifting on the pixels. Language models only review a s
 
 ## Status
 
-Phase 0: setting up the environment. First milestone: a color image of Fornax A from Roman data.
+Phase 1: testing the pipeline on Fornax A, a galaxy whose features are already known. It has recovered the dust lanes, the plume and one of the great loops. Next: a first gallery of galaxies from the same field.
 
 ## Project docs
 

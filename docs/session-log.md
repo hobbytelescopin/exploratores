@@ -18,11 +18,10 @@ Newest first. One entry per session. (The 2026-12-18 setup session has no entry;
 - **One big galaxy counts as many.** The archive's catalog splits large galaxies into pieces. At least seven of the 25 brightest entries belong to a single galaxy near RA 50.595, Dec -37.397.
 - **Bright stars can pass as galaxies.** Some of the brightest compact entries may be saturated stars. We have no check for star spikes or saturation yet, and need one here.
 
-**The first rule tried** (F158 catalogs, 40 tiles, 1,022,985 entries, 580 pass): `is_extended`, `fluxfrac_radius_50` above 0.8 arcsec, `kron_abmag` brighter than 20, more than 4 arcmin from NGC 1316 and 1.8 arcmin from NGC 1317, and at least 100 pixels from the tile edge, which also removes repeats. The catalogs are already in `data/cache/cat/`.
+**The first rule tried** (F158 catalogs, 40 tiles, 1,022,985 entries, 580 pass): `is_extended`, `fluxfrac_radius_50` above 0.8 arcsec, `kron_abmag` brighter than 20, more than 4 arcmin from NGC 1316 and 1.8 arcmin from NGC 1317, and at least 100 pixels from the tile edge, which also removes repeats. The rule is saved as `analysis/fornax_a/05_first_galaxy_selection.py`. The catalogs are in `data/cache/cat/` on the PC only; elsewhere the script fetches them again (467 MB).
 
 **Waiting for the owner:**
-- Push the local commits to GitHub?
-- May Claude push after each finished step without asking?
+- May Claude push after each finished step without asking? Until then, ask each time.
 - Optional: paste the original planning chat, to fill in "Origins" in `docs/build-log.md`.
 
 ### Summary of the session

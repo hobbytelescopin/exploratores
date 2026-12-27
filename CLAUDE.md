@@ -4,6 +4,8 @@ Discover, verify and share interacting and unusual galaxies in the Nancy Grace R
 
 The full brief is in `docs/project-brief.md`. Read it when a task touches scope, pipeline design, verification or risks.
 
+**New here, or in a cloud session?** Read this file, then the top of `docs/session-log.md`, which has the exact next steps.
+
 ## Who you're working with
 
 - The owner is a space systems engineer: fluent in MATLAB, new to Python, new to observational astronomy. Details and how to pitch explanations: `docs/owner-profile.md`. Read it before explaining anything.
@@ -31,68 +33,106 @@ The full brief is in `docs/project-brief.md`. Read it when a task touches scope,
 11. **Readable figures.** Every figure must work without telling red from green: use cividis or similar for maps, and pair each colour composite with a blue-yellow version. Never rely on colour alone.
 12. **Keep the build log.** `docs/build-log.md` is the informal story of the project: big questions, architecture ideas, turning points, surprises. Add to it at a loose cadence, usually at session end, never per command. The repo is public, so keep personal details out.
 
-## Environment
+## Set up, run, test
 
-- **Local:** Windows, native (no WSL), PowerShell and Git Bash. Intel i5-9600K, 32 GB RAM, AMD Radeon RX 9070 XT (16 GB). Avoid NVIDIA-only (CUDA-only) tools; prefer PyTorch builds AMD supports on Windows.
-- **Cloud:** Roman Research Nexus, a Linux JupyterHub in AWS us-east-1 next to the MAST archive. Large data runs there. Jobs that stream up to about 15 GB may run on the PC. Don't download in bulk.
-- **Data formats:** images are ASDF files (open with `roman_datamodels` or `asdf`); catalogs are Parquet.
-- **Data levels:** L1 raw ramps, L2 calibrated single-detector images, L3 stacked mosaics (`_coadd`), L4 catalogs (`_cat.parquet`). This project mainly uses L3 and L4.
-- **Data caveats:** commissioning data includes non-standard observations; use STScI's recommended datasets. Prompt products may be reprocessed later.
+Needs [uv](https://docs.astral.sh/uv/). It installs Python 3.13 (the Nexus version) and the locked packages.
+
+```
+uv sync --all-groups                  # set up
+uv run pytest -q                      # offline tests, about 10 seconds
+uv run pytest -q -m network           # tests against the MAST archive; first run fetches about 1 GB
+uv run python -m exploratores.qc      # remeasure the quality tiles (about 1.2 GB)
+uv run python -m exploratores.wide    # wide map (about 12 GB; Nexus or PC)
+```
+
+Everything downloaded or generated goes in `data/` and `outputs/`, which Git ignores.
+
+## Where work runs
+
+| Place | Use it for | Limits |
+|---|---|---|
+| **PC** (Windows, no WSL; i5-9600K, 32 GB, Radeon RX 9070 XT) | Development; jobs streaming up to about 15 GB | Avoid CUDA-only tools |
+| **Claude Code cloud** (Linux) | Development, tests, docs, small data jobs | Starts from a fresh clone, so `data/` is empty and unpushed work is lost. Allow `mast.stsci.edu` and `releases.astral.sh` in the environment's network settings. Not yet tried. |
+| **Roman Research Nexus** (Linux, next to the archive) | Bigger jobs: L2 exposures, whole fields | The owner logs in and pastes a command; Claude can't reach it. Use `PYTHONPATH=src python -m ...`; nothing needs installing. |
+
+- **No secrets are needed.** Roman data is public. A Claude API key will be needed later, for AI review; never put it in the repo.
+- **Commits:** author must be `hobbytelescopin` with the GitHub noreply address (see `docs/decisions.md`). Check `git config user.email` before committing on a new machine. The repo is public: no real name or personal email.
+- **Pushing:** ask the owner first. Never force-push without an explicit OK.
+- **Data:** images are ASDF, catalogs are Parquet. We mainly use L3 mosaics (`_coadd`) and L4 catalogs (`_cat.parquet`). Use STScI's recommended datasets; prompt products may be reprocessed. Don't download in bulk.
+
+## What works, and what doesn't yet
+
+| Stage | State |
+|---|---|
+| Find and stream tiles (`access.py`) | Working, tested, also run in the Nexus |
+| Cutouts across tiles (`cutouts.py`) | Working, tested; carries quality flags |
+| Tile-seam correction (`background.py`) | Working, tested; off by default |
+| Artifacts (`artifacts.py`) | Detector edges only. **Missing:** star spikes, saturation, persistence |
+| Quality history (`qc.py`) | Working; one baseline so far, calibration 1.2.0 |
+| Wide maps (`wide.py`) | Working; an older version ran in the Nexus. The zip bundle has only been tested locally. |
+| Colour images | Teaching notebook only; no `colour.py` |
+| Picking galaxies from catalogs | First rule tried, not in the pipeline (`analysis/fornax_a/05_...`) |
+| Scoring, cross-match, AI review, digest | Not started |
 
 ## Current phase
 
-Phase 1, the known-answer test on Fornax A (NGC 1316). M0 and M1 are done. M2 closed on 2026-12-23 as a partial pass: dust, plume and loop L1 found, the rest likely or not settled (`docs/ngc1316-known-features.md`).
+**Phase 1, known-answer test on Fornax A (NGC 1316).** M2 closed on 2026-12-23 as a partial pass: dust, plume and loop L1 found, L2 likely, sharp edges and the NGC 1317 check not settled (`docs/ngc1316-known-features.md`).
 
-Now: the first gallery, about 20 good-looking galaxies from the Fornax A field, taken through the whole pipeline end to end. Then a roll-up of how slopes, edges and other artifacts affected them. The exact next steps are at the top of `docs/session-log.md`.
+**Two tracks share the pipeline:** *discovery* (unusual or interacting galaxies, high bar for claims) and *gallery* (beautiful galaxies, known or not, no claim of discovery).
 
-Phase 2, the High Latitude Time Domain Survey deep fields, starts when that data arrives (from January 7, 2027).
+**Next steps, in order** (detail in `docs/session-log.md`):
+1. Pick about 20 galaxies from the 580 candidates. This needs a fix for big galaxies split into pieces, and a check for stars posing as galaxies.
+2. Make standard and blue-yellow colour cutouts of each, with quality flags.
+3. Build a one-page gallery. The owner's favourites start the taste set and the gold test set.
+4. Roll up how slopes, edges and other artifacts affected each galaxy.
+5. Prepare for Phase 2, the High Latitude Time Domain Survey deep fields (data from January 7, 2027).
 
-Two tracks share the same pipeline: **discovery** (unusual or interacting galaxies, high bar for claims) and **gallery** (beautiful galaxies, known or not, no claim of discovery).
+## Key decisions
+
+Full list with reasons: `docs/decisions.md`.
+
+- **Flag, don't over-correct.** Only tile seams are corrected, using the archive's own records. Never store a calibration number as a constant; measure it each time.
+- **Set pass criteria before looking,** and compare with controls (the same test in the wrong place).
+- **Track the size of artifacts,** not the number of flags, against the calibration version.
+- **End to end first,** then improve the weakest stage.
+
+## Known problems and open questions
+
+- Detector edges inside tiles and broad background slopes are not corrected; both are parked (`docs/seams-plan.md`). Don't trust absolute brightness in seam-corrected images.
+- Reading any pixel of a mosaic fetches a whole array, about 100 MB.
+- Cached tiles are kept by name, so clear `data/cache` after STScI reprocesses data.
+- Fornax A's core has unphysical pixels, cause unknown.
+- Can Nexus jobs be started remotely, or run a coding agent? Ask the Roman help desk.
 
 ## Scaling vision (later)
 
 The long-term goal is to run the pipeline in parallel: plain Python workers split the search and image processing by tile, and layers of specialist AI agents split the review, categorization and physics narrative by candidate. Details and prerequisites: `docs/architecture.md`. Read it before designing a new stage.
 
 - **Now:** write each stage function to handle one tile or one candidate, with no shared state, so it can be parallelized later.
-- **Not yet:** don't build parallel workers before M2 passes, or AI review agents before there is a gold test set to score them.
+- **Not yet:** no AI review agents before there is a gold test set to score them.
 
-## Planned layout
+## Layout
 
 ```
-CLAUDE.md
-.claude/skills/
-  session-start/SKILL.md
-  session-end/SKILL.md
+.claude/skills/        session-start and session-end
+analysis/fornax_a/     working scripts behind the M2 results (not tested pipeline code)
 docs/
-  project-brief.md
-  architecture.md            scaling vision: parallel workers and agents
-  qc/edge-history.csv        artifact size over time, by calibration version
-  seams-plan.md              plan for background steps between and inside tiles
-  ngc1316-known-features.md  answer key for the known-answer test
-  owner-profile.md
-  decisions.md
-  session-log.md
-  build-log.md               informal story of how the project is built
-  roman-data-notes.md
-  taste/        reference images the owner finds beautiful
-notebooks/
-  learn/        teaching notebooks, one concept each
-  nexus/        notebooks that run in the Roman Research Nexus
-src/exploratores/
-  access.py     data discovery and streaming
-  cutouts.py
-  background.py
-  artifacts.py              edge masks and edge-jump meter
-  qc.py                     quality history on fixed tiles
-  wide.py                   shrinks a wide field to one small file; runs in the Nexus
-  scoring.py
-  crossmatch.py
-  review.py     AI review prompts and calls
-  digest.py
+  session-log.md       START HERE: next steps, then what each session did
+  decisions.md         every decision, with reasons
+  build-log.md         informal story of the project
+  project-brief.md     full brief: scope, stages, verification, risks
+  owner-profile.md     how to explain things to the owner
+  architecture.md      scaling vision
+  roman-data-notes.md  facts about Roman data, each verified or assumed
+  ngc1316-known-features.md   Fornax A answer key and results
+  seams-plan.md        background steps: what is fixed, what is parked
+  qc/edge-history.csv  artifact size over time
+notebooks/learn/       teaching notebooks, one concept each
+src/exploratores/      the pipeline
 tests/
-  reference_values/
-digests/
 ```
+
+Planned, not there yet: `scoring.py`, `crossmatch.py`, `review.py`, `digest.py`, `digests/`, `docs/taste/`.
 
 ## Agent roles (project theme)
 

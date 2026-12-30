@@ -17,6 +17,7 @@ Read this before explaining anything or planning a session.
 ## Taste (still being defined)
 
 - Early signals: unique structures and beautiful colors.
+- Confirmed 2026-12-30: sleek, thin shapes; galaxies that look disturbed; tight groups of well-defined galaxies. Picks in `docs/taste/favourites.md`.
 - To do: build a reference set of 5 to 10 galaxy images in `docs/taste/`, with a line on what's appealing about each. Use it to choose featured galaxies in digests.
 
 ## Audience

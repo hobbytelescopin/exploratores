@@ -6,7 +6,7 @@ The owner's picks from the first gallery, with reasons. They start the taste set
 |---|---|---|
 | **13, Touching pair** (overall favourite) | Two galaxies that look like they are interacting | 50.6686, -36.9883 |
 
-More picks were made on the page and still need to be copied here.
+The owner also liked every other galaxy except **9, Lopsided spiral**: 1 to 8, 10 to 12 and 14 to 20 (2026-12-30). With 19 of 20 liked, a ranking and reasons are still needed before this can sort new candidates.
 
 ## Is 13 a real pair?
 

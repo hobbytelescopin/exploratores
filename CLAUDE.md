@@ -52,12 +52,12 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 | Place | Use it for | Limits |
 |---|---|---|
 | **PC** (Windows, no WSL; i5-9600K, 32 GB, Radeon RX 9070 XT) | Development; jobs streaming up to about 15 GB | Avoid CUDA-only tools |
-| **Claude Code cloud** (Linux) | Development, tests, docs, small data jobs | Starts from a fresh clone, so `data/` is empty and unpushed work is lost. Allow `mast.stsci.edu` and `releases.astral.sh` in the environment's network settings. Not yet tried. |
+| **Claude Code cloud** (Linux) | Development, tests, docs, small data jobs | Starts from a fresh clone, so `data/` is empty and unpushed work is lost. Allow `mast.stsci.edu` and `releases.astral.sh` in the environment's network settings. First used 2026-12-30; looking up a target by name fails there, so use coordinates. |
 | **Roman Research Nexus** (Linux, next to the archive) | Bigger jobs: L2 exposures, whole fields | The owner logs in and pastes a command; Claude can't reach it. Use `PYTHONPATH=src python -m ...`; nothing needs installing. |
 
 - **No secrets are needed.** Roman data is public. A Claude API key will be needed later, for AI review; never put it in the repo.
 - **Commits:** author must be `hobbytelescopin` with the GitHub noreply address (see `docs/decisions.md`). Check `git config user.email` before committing on a new machine. The repo is public: no real name or personal email.
-- **Pushing:** ask the owner first. Never force-push without an explicit OK.
+- **Pushing:** finished steps may go to work branches without asking (owner, 2026-12-30). Ask before changing `main`. Never force-push without an explicit OK.
 - **Data:** images are ASDF, catalogs are Parquet. We mainly use L3 mosaics (`_coadd`) and L4 catalogs (`_cat.parquet`). Use STScI's recommended datasets; prompt products may be reprocessed. Don't download in bulk.
 
 ## What works, and what doesn't yet
@@ -67,11 +67,14 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 | Find and stream tiles (`access.py`) | Working, tested, also run in the Nexus |
 | Cutouts across tiles (`cutouts.py`) | Working, tested; carries quality flags |
 | Tile-seam correction (`background.py`) | Working, tested; off by default |
-| Artifacts (`artifacts.py`) | Detector edges only. **Missing:** star spikes, saturation, persistence |
+| Artifacts (`artifacts.py`) | Detector edges, and a first check for bright stars. **Missing:** streaks that match no star spike |
+| Star checks (`stars.py`) | Working, tested: saturated stars, spike count, spike mask. Not yet called by `cutouts.py` |
+| Persistence (`persistence.py`) | Predicts where, not how strong. Working, tested; not yet called by `cutouts.py` |
 | Quality history (`qc.py`) | Working; one baseline so far, calibration 1.2.0 |
 | Wide maps (`wide.py`) | Working; an older version ran in the Nexus. The zip bundle has only been tested locally. |
-| Colour images | Teaching notebook only; no `colour.py` |
-| Picking galaxies from catalogs | First rule tried, not in the pipeline (`analysis/fornax_a/05_...`) |
+| Colour images (`colour.py`) | Working, tested; filters are not blur-matched |
+| Picking galaxies from catalogs | Working scripts, not in the pipeline (`analysis/gallery/`) |
+| Search beyond Fornax A | Working scripts, not in the pipeline (`analysis/standouts/`): 40 mergers, lenses, oddballs, rings and ghostly galaxies, chosen by eye. Second set of 40, chosen for clarity (`analysis/clear40/`): ranked by code from Roman's catalogs, then by eye |
 | Scoring, cross-match, AI review, digest | Not started |
 
 ## Current phase
@@ -81,11 +84,10 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 **Two tracks share the pipeline:** *discovery* (unusual or interacting galaxies, high bar for claims) and *gallery* (beautiful galaxies, known or not, no claim of discovery).
 
 **Next steps, in order** (detail in `docs/session-log.md`):
-1. Pick about 20 galaxies from the 580 candidates. This needs a fix for big galaxies split into pieces, and a check for stars posing as galaxies.
-2. Make standard and blue-yellow colour cutouts of each, with quality flags.
-3. Build a one-page gallery. The owner's favourites start the taste set and the gold test set.
-4. Roll up how slopes, edges and other artifacts affected each galaxy.
-5. Prepare for Phase 2, the High Latitude Time Domain Survey deep fields (data from January 7, 2027).
+1. Turn the owner's favourites (`docs/taste/favourites.md`) into a gold test set. It also needs galaxies they don't like: only one so far.
+2. Cross-match the interacting candidates, and check them in wider frames.
+3. Merge the false-alarm checks (star spikes, persistence), and find the cause of the streaks on gallery galaxies 2 and 20.
+4. Prepare for Phase 2, the High Latitude Time Domain Survey deep fields (data from January 7, 2027).
 
 ## Key decisions
 
@@ -115,7 +117,12 @@ The long-term goal is to run the pipeline in parallel: plain Python workers spli
 
 ```
 .claude/skills/        session-start and session-end
+analysis/false_alarms/  tests and pictures of the star and persistence checks
 analysis/fornax_a/     working scripts behind the M2 results (not tested pipeline code)
+analysis/gallery/      working scripts behind the 20-galaxy gallery
+analysis/standouts/    working scripts behind the 40 standout objects
+analysis/clear40/      working scripts behind the 40 clear galaxies
+analysis/taste/        does a number predict the owner's picks?
 docs/
   session-log.md       START HERE: next steps, then what each session did
   decisions.md         every decision, with reasons
@@ -125,6 +132,7 @@ docs/
   architecture.md      scaling vision
   roman-data-notes.md  facts about Roman data, each verified or assumed
   ngc1316-known-features.md   Fornax A answer key and results
+  false-alarms.md      star, spike and persistence checks: results and limits
   seams-plan.md        background steps: what is fixed, what is parked
   qc/edge-history.csv  artifact size over time
 notebooks/learn/       teaching notebooks, one concept each
@@ -132,7 +140,7 @@ src/exploratores/      the pipeline
 tests/
 ```
 
-Planned, not there yet: `scoring.py`, `crossmatch.py`, `review.py`, `digest.py`, `digests/`, `docs/taste/`.
+Planned, not there yet: `scoring.py`, `crossmatch.py`, `review.py`, `digest.py`, `digests/`.
 
 ## Agent roles (project theme)
 

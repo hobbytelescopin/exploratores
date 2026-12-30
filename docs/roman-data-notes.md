@@ -106,6 +106,17 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 
 **Why it matters for M2:** the faintest known loops are about 29 to 30 mag/arcsec² in visible light (g and r bands). F158 is infrared, so the two aren't directly comparable, but seams of 27 to 29 are a serious source of false straight edges. Faint-light work needs a plan for them.
 
+## Stars, spikes and persistence
+
+*Checked 2026-12-30. Results and limits: `docs/false-alarms.md`.*
+
+| Fact | Status |
+|---|---|
+| L3 mosaics here have no quality-flag array (`propagate_dq: False`). Arrays: data, context, err, weight, var_poisson, var_rnoise. | Verified (header) |
+| Pixels at the core of a bright star have fewer or no exposures in `context`. | Verified (28 stars) |
+| `meta.individual_image_meta` lists start and end time, detector and sky corners (`s_region`) of every exposure in a mosaic. | Verified (header) |
+| Each exposure also has a small square (about 16 detector pixels) with no data: the guide-star window. It shows up as a square dent in the exposure count around some stars. | Window positions verified (header); the link to the dents is **assumed** |
+
 ## Running times: home PC and Nexus
 
 *Measured 2026-12-23, shrinking F146 tiles with `exploratores.wide`. Home PC: i5-9600K (6 cores), 32 GB RAM.*
@@ -120,3 +131,24 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 - **The PC is limited by the download, not the hardware.** With 6 workers the CPU was 40% busy and memory use was small. The GPU isn't used by this job.
 - The Nexus time comes from the progress lines of one run (tiles 5 to 30), so it is approximate.
 - A full run of 120 tiles moves about 12 GB.
+
+## Other public fields, and old tiles in the bucket
+
+*Checked 2026-12-30. Scripts: `analysis/standouts/`.*
+
+| Fact | Status |
+|---|---|
+| Besides Fornax A, three public fields are good for galaxies: **Abell 3128** (program 1061: F062, F106, F146, F158, F213), **Euclid Deep Field South** (1062: F062 to F184) and **COSMOS** (1049: F062 and F158 only). All three are on STScI's recommended list. | Verified (query, and the [dataset list](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets)) |
+| **The S3 bucket also holds tiles that MAST doesn't list.** For program 1061, 590 of 1180 mosaics are missing from MAST's list. | Verified (query) |
+| One such tile was compared with its listed twin: same patch of sky, but calibration 1.0.2 (file dated 2026-10-27) instead of 1.2.0, on a grid flipped left to right. So listing the bucket directly can give mirror-image pictures and count galaxies twice. | Verified for one pair; **assumed** for the rest |
+| `access.py` asks MAST, so it isn't affected. | Verified (code) |
+
+## Fields worth knowing, and a gap in the public bucket
+
+*Checked 2026-12-30. Scripts: `analysis/clear40/`.*
+
+- **Famous nearby galaxies in program 1089:** M51 (F062, F158, F213), the Antennae (F062, F087, F158, F184), NGC 1433 (seven filters) and NGC 300.
+- **About 20 blank fields in program 1020**, in seven filters. Good for finding large, clear galaxies.
+- **The deepest field we used is program 1084** (RA 264, Dec +73), with up to 45 visits in F158 at one spot. Blue filters cover only part of it.
+- **The public bucket lags behind MAST.** MAST listed M51 and the Antennae as public, but the bucket had no tiles for them. MAST's download address serves them, and reading part of a file works.
+- **Catalog units:** `segment_area` is in square arcsec, not pixels.

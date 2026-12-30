@@ -2,6 +2,38 @@
 
 Newest first. Each entry: date, decision, reason, and anything still open.
 
+## 2026-12-30
+
+### First definition of "oddball"
+- **Decision (owner):** a galaxy whose clear, striking shape doesn't look like a normal spiral or oval.
+- **Reason:** it fits the oddballs the owner picked. It is a first version, to be refined with more picks.
+
+### Use crispness to filter, not to choose
+- **Decision (Claude, for the owner to review):** how far a galaxy stands out from the noise may filter candidates. The "clutter" number is dropped as it stands.
+- **Reason:** crispness came close to, but missed, the pass mark set in advance (0.72 against 0.75). Clutter pointed the wrong way. See `analysis/taste/README.md`.
+
+### Take tile lists from MAST, never from the S3 bucket alone
+- **Decision (Claude, for the owner to review):** a tile is used only if MAST lists it.
+- **Reason:** the bucket still holds unlisted tiles. The one we compared was an older calibration on a mirrored grid. See `docs/roman-data-notes.md`.
+
+### Check distances before calling a pair a merger
+- **Decision (Claude, for the owner to review):** look up published redshifts for both galaxies, and say so when only one or none is known.
+- **Reason:** two of the most convincing "mergers" near Abell 3128 turned out to be chance line-ups.
+
+### Claude may push finished steps to work branches
+- **Decision (owner):** no need to ask before each push to a work branch. Changes to `main` still need the owner's OK.
+- **Reason:** unpushed work in a cloud session can be lost.
+
+### Gallery pictures share one set of filter weights
+- **Decision (Claude, for the owner to review):** each filter is scaled so the typical galaxy of the 20 looks grey, and the same weights are used for all of them. The weights are measured each run, not stored.
+- **Reason:** colours can then be compared between galaxies. Scaling each galaxy on its own would hide that.
+
+### False-alarm checks come before scoring, and they flag rather than reject
+- **Decision (owner):** build checks for star spikes, saturated stars and persistence before scoring candidates.
+- **How they work:** everything is worked out from the mosaics and their headers, because the mosaics carry no quality flags. Spike angles are measured from the stars in the data each time. Details and results: `docs/false-alarms.md`.
+- **Flag, don't reject:** two real-looking galaxies with starlike centres pass as stars in the spike count.
+- **Open:** connect the checks to `make_cutout`; test the thresholds on another field; confirm single persistence smudges with individual exposures in the Nexus.
+
 ## 2026-12-27
 
 ### Continue the project in Claude Code cloud sessions

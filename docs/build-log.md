@@ -98,3 +98,31 @@ The first answer was reassuring. The fix we built reads the archive's own record
 **What didn't move:** downloaded data stays on the PC, and the biggest jobs still run in the Roman Research Nexus, where the owner has to log in.
 
 **Lesson about working with agents:** if a fresh copy of the repo isn't enough to carry on, something important was only in one place. Moving house is a good way to find out what.
+
+## December 30: one star, three disguises
+
+**Question: how would a star fool us?** Before ranking galaxies by how odd they look, we asked what else looks odd. A bright star can leave a hole where it sits, twelve thin lines around it, and a faint smudge somewhere else entirely.
+
+**The surprise.** The archive's own catalog had listed hundreds of pieces of star spikes as long, thin objects: 686 of them in one field, against 11 when the same test was turned to the wrong angle. Our "most unusual galaxies" list would have been full of star.
+
+**The neat trick.** Afterglow lands wherever the telescope looked next, and the image headers say where that was. So its position can be predicted without seeing the raw exposures. The control was to run time backwards: a place a star is about to visit can't hold its afterglow. Forwards there was a smudge, backwards there wasn't.
+
+## December 30: the hunt for standouts
+
+**Question: can we find obvious mergers, lenses and oddballs?** Yes, but not where we had been looking. Moving from Fornax A to a distant cluster, Abell 3128, turned up tails, shells and jellyfish within a few maps. The best lens came from a third field.
+
+**The mirror surprise.** The same galaxies kept appearing twice, once flipped left to right. The public bucket still holds older tiles on a mirrored grid, which the archive's own search doesn't list.
+
+**Two perfect mergers that weren't.** Two of the prettiest pairs had published distances that put one galaxy far behind the other. A picture alone can't tell a collision from a line-up.
+
+**Simple searches struggle.** A search for blue arcs mostly returned spirals and stars. The eye still did most of the choosing, which is what the scoring step has to improve on.
+
+## December 30: forty clear ones
+
+**Question: can a number stand in for taste?** We wrote down two numbers and a pass mark before looking. "Stands out from the noise" nearly passed. "Quiet surroundings", which sounded obvious, pointed the wrong way.
+
+**Turning point: let the catalogs do the walking.** Instead of scrolling through maps, we asked Roman's own catalogs for every large galaxy in nine programs, cut out about 4,200, and ranked them by how much a smooth oval fails to explain them. Rings, bars and wrecks floated to the top.
+
+**Hiding in plain sight.** M51, the Antennae and NGC 1433 were already public. Behind the Antennae sat a small bonus: two spirals joined by an S-shaped stream.
+
+**Best surprises.** An empty ring with its core knocked to one side, and a stack of thin arcs that looks like a gravitational lens. Neither is confirmed.

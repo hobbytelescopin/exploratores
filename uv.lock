@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
@@ -827,6 +827,7 @@ dependencies = [
     { name = "fsspec" },
     { name = "photutils" },
     { name = "roman-datamodels" },
+    { name = "scipy" },
 ]
 
 [package.dev-dependencies]
@@ -850,6 +851,7 @@ requires-dist = [
     { name = "fsspec", specifier = ">=2026.9.0" },
     { name = "photutils", specifier = ">=3.1.1" },
     { name = "roman-datamodels", specifier = ">=1.2.0" },
+    { name = "scipy", specifier = ">=1.18.1" },
 ]
 
 [package.metadata.requires-dev]

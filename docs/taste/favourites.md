@@ -10,15 +10,20 @@ The owner's picks from the first gallery, with reasons. They start the taste set
 
 | Galaxy | Tier | Owner's reason | RA, Dec |
 |---|---|---|---|
-| 1, The blade | Next favourites | not given yet | 50.8151, -37.3290 |
-| 6, The needle | Next favourites | not given yet | 50.9383, -37.1664 |
-| 14, Bent disk | Next favourites | not given yet | 50.6309, -37.0505 |
-| 15, Golden cluster | Next favourites | not given yet | 50.6705, -37.3004 |
-| 18, Long tails | Next favourites | not given yet | 50.5200, -37.2566 |
+| 1, The blade | Next favourites | Sleek, thin shape | 50.8151, -37.3290 |
+| 6, The needle | Next favourites | Sleek, thin shape | 50.9383, -37.1664 |
+| 14, Bent disk | Next favourites | Looks disturbed | 50.6309, -37.0505 |
+| 15, Golden cluster | Next favourites | Many well-defined galaxies packed closely into one area (owner's own reason) | 50.6705, -37.3004 |
+| 18, Long tails | Next favourites | Looks disturbed | 50.5200, -37.2566 |
 
 - **Also liked:** 2, 3, 4, 5, 7, 8, 10, 11, 12, 16, 17, 19, 20.
 - **Not picked:** 9, Lopsided spiral.
-- **A pattern to test (Claude's reading, not the owner's words):** four of the five are long and thin on the sky (1, 6, 14, 18). Ask before using this for scoring.
+
+**The owner's taste so far** (Claude suggested the first two themes, and the owner confirmed them on 2026-12-30):
+
+1. Sleek, thin shapes.
+2. Galaxies that look disturbed or are interacting.
+3. Tight groups of well-defined galaxies.
 
 ## Is 13 a real pair?
 

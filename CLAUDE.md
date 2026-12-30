@@ -81,7 +81,7 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 **Two tracks share the pipeline:** *discovery* (unusual or interacting galaxies, high bar for claims) and *gallery* (beautiful galaxies, known or not, no claim of discovery).
 
 **Next steps, in order** (detail in `docs/session-log.md`):
-1. Record the owner's favourites from the first gallery. They start the taste set and the gold test set.
+1. Turn the owner's favourites (`docs/taste/favourites.md`) into a gold test set. It also needs galaxies they don't like: only one so far.
 2. Cross-match the interacting candidates, and check them in wider frames.
 3. Merge the false-alarm checks (star spikes, persistence), and find the cause of the streaks on gallery galaxies 2 and 20.
 4. Prepare for Phase 2, the High Latitude Time Domain Survey deep fields (data from January 7, 2027).

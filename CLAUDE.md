@@ -57,7 +57,7 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 
 - **No secrets are needed.** Roman data is public. A Claude API key will be needed later, for AI review; never put it in the repo.
 - **Commits:** author must be `hobbytelescopin` with the GitHub noreply address (see `docs/decisions.md`). Check `git config user.email` before committing on a new machine. The repo is public: no real name or personal email.
-- **Pushing:** ask the owner first. Never force-push without an explicit OK.
+- **Pushing:** finished steps may go to work branches without asking (owner, 2026-12-30). Ask before changing `main`. Never force-push without an explicit OK.
 - **Data:** images are ASDF, catalogs are Parquet. We mainly use L3 mosaics (`_coadd`) and L4 catalogs (`_cat.parquet`). Use STScI's recommended datasets; prompt products may be reprocessed. Don't download in bulk.
 
 ## What works, and what doesn't yet

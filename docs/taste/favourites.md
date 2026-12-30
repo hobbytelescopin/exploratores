@@ -38,3 +38,28 @@ A is the ringed disk, B the edge-on disk, C a small blue galaxy to the lower lef
 - **Interpretation:** if the bridge is real, A is being pulled by, or is pulling on, C. That would make this a system of two or three galaxies, not only A and B.
 
 **What would settle it:** distances. SIMBAD and VizieR refuse requests from the cloud machine. NOIRLab's Astro Data Lab has estimates (table `ls_dr10.photo_z`), but its database was overloaded. A spectrum of each galaxy would be the real proof.
+
+
+## Second set: the standouts page
+
+*Picked 2026-12-30 from the 40 objects on the [standouts page](https://claude.ai/artifact/SsF8uTCAe4cNT8jT1S7yPE) (scripts in `analysis/standouts/`). In no stated order.*
+
+| Object | Category | Field | RA, Dec |
+|---|---|---|---|
+| O1, The tadpole | Oddballs | Abell 3128 field | 52.5639, -52.7535 |
+| O3, The comet | Oddballs | Abell 3128 field | 52.8630, -52.9423 |
+| O6, The archer's bow | Oddballs | Euclid Deep Field South | 59.2135, -49.4345 |
+| O9, The warped blade | Oddballs | Euclid Deep Field South | 58.4351, -49.4732 |
+| R2, Jellyfish two | Rings and jellyfish | Abell 3128 field | 52.6727, -52.6990 |
+| R3, Jellyfish three | Rings and jellyfish | Abell 3128 field | 52.5830, -52.5170 |
+| R4, The double ring | Rings and jellyfish | Abell 3128 field | 52.3890, -52.4495 |
+| R5, The racetrack | Rings and jellyfish | Abell 3128 field | 53.1336, -52.2839 |
+
+**The owner's reason, for the whole set:** "I think the most standout ones are the ones that are clearly visible, which disqualified a lot of them. Those with a lot in the surrounding environment or background area are less stunning."
+
+- **Picked by category:** 4 of 10 oddballs, 4 of 5 rings and jellyfish. No mergers, lenses or ghostly galaxies.
+- **Not picked:** M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, O2, O4, O5, O7, O8, O10, R1, G1, G2, G3, G4, G5. This is not a dislike: the owner praised the set as a whole, and gave visibility and busy surroundings as the reasons.
+- **Claude's reading, not confirmed by the owner:** one crisp main subject, one bold readable shape, and a dark, quiet background.
+- **Still open:** the definition of "oddball". The four picked are a start: O1, O3, O6 and O9.
+
+**A caution for scoring.** These picks measure how stunning a picture is, not how interesting or certain the object is. The clearest gravitational lenses (L1 to L3) were not picked. Beauty and scientific interest probably need separate scores.

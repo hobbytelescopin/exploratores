@@ -98,3 +98,11 @@ The first answer was reassuring. The fix we built reads the archive's own record
 **What didn't move:** downloaded data stays on the PC, and the biggest jobs still run in the Roman Research Nexus, where the owner has to log in.
 
 **Lesson about working with agents:** if a fresh copy of the repo isn't enough to carry on, something important was only in one place. Moving house is a good way to find out what.
+
+## December 30: one star, three disguises
+
+**Question: how would a star fool us?** Before ranking galaxies by how odd they look, we asked what else looks odd. A bright star can leave a hole where it sits, twelve thin lines around it, and a faint smudge somewhere else entirely.
+
+**The surprise.** The archive's own catalog had listed hundreds of pieces of star spikes as long, thin objects: 686 of them in one field, against 11 when the same test was turned to the wrong angle. Our "most unusual galaxies" list would have been full of star.
+
+**The neat trick.** Afterglow lands wherever the telescope looked next, and the image headers say where that was. So its position can be predicted without seeing the raw exposures. The control was to run time backwards: a place a star is about to visit can't hold its afterglow. Forwards there was a smudge, backwards there wasn't.

@@ -84,3 +84,17 @@ The first answer was reassuring. The fix we built reads the archive's own record
 **Question: is a better PC the answer?** Measured, not guessed: the computer was mostly idle, waiting for the internet.
 
 **Question: are we asking the right questions?** The owner asked for the whole picture again. The honest review: careful work, but a lot of it on one unusual galaxy, while the pipeline still can't look at an ordinary one from start to finish. The way forward came from the owner: also make a gallery of simply beautiful galaxies. It needs no discovery claim, so it is the safest way to get the whole machine running.
+
+## December 27 to 30: the project leaves the desk
+
+**Question: does this have to happen in front of one PC?** Until now, all the building was done on the owner's desktop. The owner wanted to pick the project up from anywhere, including a phone: ask what's built, decide what's next, and set agents to work.
+
+**Two ways to do it.** Control the PC remotely, or move the work to the cloud. Remote control needs the PC switched on. Cloud sessions work from the GitHub repo, so the PC can stay off. The owner chose the cloud.
+
+**The move was mostly writing things down.** A cloud session starts from a fresh copy of the repo and knows nothing else. So `CLAUDE.md` was rewritten to say how to set up, what works, what doesn't and what comes next. The scripts behind the Fornax A results were sitting in a temporary folder on the PC; they were rerun, matched and saved in the repo.
+
+**It worked, with two loose ends.** GitHub still had to be linked to Claude, and the cloud had to be allowed to reach the Roman archive. Neither needed the PC. The first cloud session then set itself up and passed all 38 offline tests. The five tests that read the Roman archive had not been run there yet.
+
+**What didn't move:** downloaded data stays on the PC, and the biggest jobs still run in the Roman Research Nexus, where the owner has to log in.
+
+**Lesson about working with agents:** if a fresh copy of the repo isn't enough to carry on, something important was only in one place. Moving house is a good way to find out what.

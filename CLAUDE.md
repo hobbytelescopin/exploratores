@@ -74,6 +74,7 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 | Wide maps (`wide.py`) | Working; an older version ran in the Nexus. The zip bundle has only been tested locally. |
 | Colour images (`colour.py`) | Working, tested; filters are not blur-matched |
 | Picking galaxies from catalogs | Working scripts, not in the pipeline (`analysis/gallery/`) |
+| Search beyond Fornax A | Working scripts, not in the pipeline (`analysis/standouts/`): 40 mergers, lenses, oddballs, rings and ghostly galaxies, chosen by eye |
 | Scoring, cross-match, AI review, digest | Not started |
 
 ## Current phase
@@ -119,6 +120,7 @@ The long-term goal is to run the pipeline in parallel: plain Python workers spli
 analysis/false_alarms/  tests and pictures of the star and persistence checks
 analysis/fornax_a/     working scripts behind the M2 results (not tested pipeline code)
 analysis/gallery/      working scripts behind the 20-galaxy gallery
+analysis/standouts/    working scripts behind the 40 standout objects
 docs/
   session-log.md       START HERE: next steps, then what each session did
   decisions.md         every decision, with reasons

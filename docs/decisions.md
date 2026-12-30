@@ -4,6 +4,14 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-30
 
+### Take tile lists from MAST, never from the S3 bucket alone
+- **Decision (Claude, for the owner to review):** a tile is used only if MAST lists it.
+- **Reason:** the bucket still holds unlisted tiles. The one we compared was an older calibration on a mirrored grid. See `docs/roman-data-notes.md`.
+
+### Check distances before calling a pair a merger
+- **Decision (Claude, for the owner to review):** look up published redshifts for both galaxies, and say so when only one or none is known.
+- **Reason:** two of the most convincing "mergers" near Abell 3128 turned out to be chance line-ups.
+
 ### Claude may push finished steps to work branches
 - **Decision (owner):** no need to ask before each push to a work branch. Changes to `main` still need the owner's OK.
 - **Reason:** unpushed work in a cloud session can be lost.

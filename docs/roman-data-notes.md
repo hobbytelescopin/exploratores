@@ -131,3 +131,14 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 - **The PC is limited by the download, not the hardware.** With 6 workers the CPU was 40% busy and memory use was small. The GPU isn't used by this job.
 - The Nexus time comes from the progress lines of one run (tiles 5 to 30), so it is approximate.
 - A full run of 120 tiles moves about 12 GB.
+
+## Other public fields, and old tiles in the bucket
+
+*Checked 2026-12-30. Scripts: `analysis/standouts/`.*
+
+| Fact | Status |
+|---|---|
+| Besides Fornax A, three public fields are good for galaxies: **Abell 3128** (program 1061: F062, F106, F146, F158, F213), **Euclid Deep Field South** (1062: F062 to F184) and **COSMOS** (1049: F062 and F158 only). All three are on STScI's recommended list. | Verified (query, and the [dataset list](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets)) |
+| **The S3 bucket also holds tiles that MAST doesn't list.** For program 1061, 590 of 1180 mosaics are missing from MAST's list. | Verified (query) |
+| One such tile was compared with its listed twin: same patch of sky, but calibration 1.0.2 (file dated 2026-10-27) instead of 1.2.0, on a grid flipped left to right. So listing the bucket directly can give mirror-image pictures and count galaxies twice. | Verified for one pair; **assumed** for the rest |
+| `access.py` asks MAST, so it isn't affected. | Verified (code) |

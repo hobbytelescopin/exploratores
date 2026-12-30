@@ -106,3 +106,13 @@ The first answer was reassuring. The fix we built reads the archive's own record
 **The surprise.** The archive's own catalog had listed hundreds of pieces of star spikes as long, thin objects: 686 of them in one field, against 11 when the same test was turned to the wrong angle. Our "most unusual galaxies" list would have been full of star.
 
 **The neat trick.** Afterglow lands wherever the telescope looked next, and the image headers say where that was. So its position can be predicted without seeing the raw exposures. The control was to run time backwards: a place a star is about to visit can't hold its afterglow. Forwards there was a smudge, backwards there wasn't.
+
+## December 30: the hunt for standouts
+
+**Question: can we find obvious mergers, lenses and oddballs?** Yes, but not where we had been looking. Moving from Fornax A to a distant cluster, Abell 3128, turned up tails, shells and jellyfish within a few maps. The best lens came from a third field.
+
+**The mirror surprise.** The same galaxies kept appearing twice, once flipped left to right. The public bucket still holds older tiles on a mirrored grid, which the archive's own search doesn't list.
+
+**Two perfect mergers that weren't.** Two of the prettiest pairs had published distances that put one galaxy far behind the other. A picture alone can't tell a collision from a line-up.
+
+**Simple searches struggle.** A search for blue arcs mostly returned spirals and stars. The eye still did most of the choosing, which is what the scoring step has to improve on.

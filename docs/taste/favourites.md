@@ -6,7 +6,19 @@ The owner's picks from the first gallery, with reasons. They start the taste set
 |---|---|---|
 | **13, Touching pair** (overall favourite) | Two galaxies that look like they are interacting | 50.6686, -36.9883 |
 
-The owner also liked every other galaxy except **9, Lopsided spiral**: 1 to 8, 10 to 12 and 14 to 20 (2026-12-30). With 19 of 20 liked, a ranking and reasons are still needed before this can sort new candidates.
+*Rest of the ranking, 2026-12-30:* the owner liked all but 9, then named five more as the next best, in no stated order.
+
+| Galaxy | Tier | Owner's reason | RA, Dec |
+|---|---|---|---|
+| 1, The blade | Next favourites | not given yet | 50.8151, -37.3290 |
+| 6, The needle | Next favourites | not given yet | 50.9383, -37.1664 |
+| 14, Bent disk | Next favourites | not given yet | 50.6309, -37.0505 |
+| 15, Golden cluster | Next favourites | not given yet | 50.6705, -37.3004 |
+| 18, Long tails | Next favourites | not given yet | 50.5200, -37.2566 |
+
+- **Also liked:** 2, 3, 4, 5, 7, 8, 10, 11, 12, 16, 17, 19, 20.
+- **Not picked:** 9, Lopsided spiral.
+- **A pattern to test (Claude's reading, not the owner's words):** four of the five are long and thin on the sky (1, 6, 14, 18). Ask before using this for scoring.
 
 ## Is 13 a real pair?
 

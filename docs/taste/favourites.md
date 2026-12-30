@@ -22,7 +22,7 @@ The owner's picks from the first gallery, with reasons. They start the taste set
 
 ## Is 13 a real pair?
 
-*Checked 2026-12-30. Not settled: likely, but no distance is known yet.*
+*Checked 2026-12-30. Not settled: there are hints, but no distance is known yet.*
 
 A is the ringed disk, B the edge-on disk, C a small blue galaxy to the lower left.
 

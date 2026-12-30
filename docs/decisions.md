@@ -12,6 +12,12 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 - **Decision (Claude, for the owner to review):** each filter is scaled so the typical galaxy of the 20 looks grey, and the same weights are used for all of them. The weights are measured each run, not stored.
 - **Reason:** colours can then be compared between galaxies. Scaling each galaxy on its own would hide that.
 
+### False-alarm checks come before scoring, and they flag rather than reject
+- **Decision (owner):** build checks for star spikes, saturated stars and persistence before scoring candidates.
+- **How they work:** everything is worked out from the mosaics and their headers, because the mosaics carry no quality flags. Spike angles are measured from the stars in the data each time. Details and results: `docs/false-alarms.md`.
+- **Flag, don't reject:** two real-looking galaxies with starlike centres pass as stars in the spike count.
+- **Open:** connect the checks to `make_cutout`; test the thresholds on another field; confirm single persistence smudges with individual exposures in the Nexus.
+
 ## 2026-12-27
 
 ### Continue the project in Claude Code cloud sessions

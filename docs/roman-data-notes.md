@@ -106,6 +106,17 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 
 **Why it matters for M2:** the faintest known loops are about 29 to 30 mag/arcsec² in visible light (g and r bands). F158 is infrared, so the two aren't directly comparable, but seams of 27 to 29 are a serious source of false straight edges. Faint-light work needs a plan for them.
 
+## Stars, spikes and persistence
+
+*Checked 2026-12-30. Results and limits: `docs/false-alarms.md`.*
+
+| Fact | Status |
+|---|---|
+| L3 mosaics here have no quality-flag array (`propagate_dq: False`). Arrays: data, context, err, weight, var_poisson, var_rnoise. | Verified (header) |
+| Pixels at the core of a bright star have fewer or no exposures in `context`. | Verified (28 stars) |
+| `meta.individual_image_meta` lists start and end time, detector and sky corners (`s_region`) of every exposure in a mosaic. | Verified (header) |
+| Each exposure also has a small square (about 16 detector pixels) with no data: the guide-star window. It shows up as a square dent in the exposure count around some stars. | Window positions verified (header); the link to the dents is **assumed** |
+
 ## Running times: home PC and Nexus
 
 *Measured 2026-12-23, shrinking F146 tiles with `exploratores.wide`. Home PC: i5-9600K (6 cores), 32 GB RAM.*

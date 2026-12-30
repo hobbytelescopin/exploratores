@@ -67,7 +67,9 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 | Find and stream tiles (`access.py`) | Working, tested, also run in the Nexus |
 | Cutouts across tiles (`cutouts.py`) | Working, tested; carries quality flags |
 | Tile-seam correction (`background.py`) | Working, tested; off by default |
-| Artifacts (`artifacts.py`) | Detector edges, and a first check for bright stars. **Missing:** star spikes, streaks, persistence |
+| Artifacts (`artifacts.py`) | Detector edges, and a first check for bright stars. **Missing:** streaks that match no star spike |
+| Star checks (`stars.py`) | Working, tested: saturated stars, spike count, spike mask. Not yet called by `cutouts.py` |
+| Persistence (`persistence.py`) | Predicts where, not how strong. Working, tested; not yet called by `cutouts.py` |
 | Quality history (`qc.py`) | Working; one baseline so far, calibration 1.2.0 |
 | Wide maps (`wide.py`) | Working; an older version ran in the Nexus. The zip bundle has only been tested locally. |
 | Colour images (`colour.py`) | Working, tested; filters are not blur-matched |
@@ -114,6 +116,7 @@ The long-term goal is to run the pipeline in parallel: plain Python workers spli
 
 ```
 .claude/skills/        session-start and session-end
+analysis/false_alarms/  tests and pictures of the star and persistence checks
 analysis/fornax_a/     working scripts behind the M2 results (not tested pipeline code)
 analysis/gallery/      working scripts behind the 20-galaxy gallery
 docs/
@@ -125,6 +128,7 @@ docs/
   architecture.md      scaling vision
   roman-data-notes.md  facts about Roman data, each verified or assumed
   ngc1316-known-features.md   Fornax A answer key and results
+  false-alarms.md      star, spike and persistence checks: results and limits
   seams-plan.md        background steps: what is fixed, what is parked
   qc/edge-history.csv  artifact size over time
 notebooks/learn/       teaching notebooks, one concept each

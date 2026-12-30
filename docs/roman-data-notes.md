@@ -142,3 +142,13 @@ Use **program 1060** L3 skycell mosaics in **F062, F146, F158, F213**. These are
 | **The S3 bucket also holds tiles that MAST doesn't list.** For program 1061, 590 of 1180 mosaics are missing from MAST's list. | Verified (query) |
 | One such tile was compared with its listed twin: same patch of sky, but calibration 1.0.2 (file dated 2026-10-27) instead of 1.2.0, on a grid flipped left to right. So listing the bucket directly can give mirror-image pictures and count galaxies twice. | Verified for one pair; **assumed** for the rest |
 | `access.py` asks MAST, so it isn't affected. | Verified (code) |
+
+## Fields worth knowing, and a gap in the public bucket
+
+*Checked 2026-12-30. Scripts: `analysis/clear40/`.*
+
+- **Famous nearby galaxies in program 1089:** M51 (F062, F158, F213), the Antennae (F062, F087, F158, F184), NGC 1433 (seven filters) and NGC 300.
+- **About 20 blank fields in program 1020**, in seven filters. Good for finding large, clear galaxies.
+- **The deepest field we used is program 1084** (RA 264, Dec +73), with up to 45 visits in F158 at one spot. Blue filters cover only part of it.
+- **The public bucket lags behind MAST.** MAST listed M51 and the Antennae as public, but the bucket had no tiles for them. MAST's download address serves them, and reading part of a file works.
+- **Catalog units:** `segment_area` is in square arcsec, not pixels.

@@ -2,6 +2,17 @@
 
 Newest first. One entry per session. (The 2026-12-18 setup session has no entry; see `docs/decisions.md` for what it did.)
 
+## 2026-12-30 (third thread: forty clear galaxies)
+
+**Goal:** 40 more galaxies in any category, chosen for clarity, with more face-on rings.
+
+**Outcome:** done, waiting for the owner's picks.
+
+**Start here next time:**
+1. Record the picks from the [second page](https://claude.ai/artifact/1YrnGvrLn3jUqFPZMcFacR) in `docs/taste/favourites.md`, then test the crispness number on them (`analysis/taste/`). It is a fresh test.
+2. Follow up three objects: 41 (collision ring) and 78 and 79 (possible lenses). Search the literature, then look for distances.
+3. Check persistence and detector edges for the picks before anything goes in a digest.
+
 ## 2026-12-30 (first cloud session: the gallery)
 
 **Goal:** check the cloud handoff, then take about 20 galaxies from catalog to gallery.

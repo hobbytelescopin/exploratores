@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Forty clear Roman galaxies</title>
+<meta name="claude:search" content="A picture gallery of 40 galaxies in public Roman Space Telescope images, chosen for clarity: face-on rings, interacting galaxies including M51 and the Antennae, spirals, edge-on blades and two possible gravitational lenses. Each has a standard and a blue-yellow picture, a description and its sources. Tap to pick favourites and copy the list. Dark page with large square images.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{color-scheme:dark;margin:0;background:#0b0b0d;color:#f1efe9;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{max-width:1240px;margin:auto;padding:28px max(4vw,16px)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 8px}
+header p,footer p,.lead{max-width:66ch;margin:0 0 10px;color:#cfccc4}
+nav{position:sticky;top:0;z-index:2;background:#0b0b0d;border-bottom:1px solid #34343a}
+nav>div{max-width:1240px;margin:auto;padding:8px max(4vw,16px);display:flex;gap:8px;align-items:center;overflow-x:auto}
+nav a{flex:none;color:#f1efe9;padding:10px 6px;font-weight:600;text-underline-offset:4px}
+button{flex:none;font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #5b5b63;background:#1b1b20;color:#f1efe9;cursor:pointer}
+button[aria-pressed=true]{background:#ffd84a;color:#141414;border-color:#ffd84a}
+:is(a,button):focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:36px 24px;margin-top:20px}
+h3{font-size:21px;margin:0;line-height:1.2}
+.pic{padding:0;border:0;border-radius:4px;display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#000}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 4px}
+article p{margin:6px 0}
+article small{font-size:14px;color:#b7b4ac;display:block}
+.warn{padding:8px 12px;background:#1f1e18;border-radius:6px;font-size:14.5px}
+#out{width:100%;font:16px Figtree,sans-serif;background:#1b1b20;color:#f1efe9;border:1px solid #5b5b63;border-radius:8px;padding:10px}
+</style></head><body>
+<header><h1>Forty clear Roman galaxies</h1>
+<p>The second set, numbered 41 to 80. Every one had to have a clear main subject and a bold shape you can read at a glance, and as quiet a background as I could find. Pick the ones you love, and tell me why.</p>
+<p>Blue marks relatively more short-wavelength light, orange and red relatively more long-wavelength light. Tap a picture to see its blue-yellow version, which never needs red told apart from green.</p></header>
+<nav><div id="links"></div><div><button id="std" aria-pressed="true">Standard</button><button id="by" aria-pressed="false">Blue-yellow</button><button id="copy">Copy my picks (<span id="n">0</span>)</button><span id="msg" role="status"></span></div><div id="box" hidden><textarea id="out" readonly rows="2" aria-label="Your picks"></textarea></div></nav>
+<main id="g"></main>
+<footer><h2>How to read this</h2>
+<p><b>Seen</b> is what the picture shows. <b>Interpretation</b> is my reading of it, which nobody has checked. <b>Sourced</b> comes from published work.</p>
+<p><b>How they were found.</b> I used Roman's own catalogs to list large galaxies across nine observing programs, then cut out about 4,200 of them. Code ranked them by rings and structure, and I looked through the top of each list by eye. The final choice is mine, so this is not a complete census.</p>
+<p><b>Clarity.</b> I measured how far each galaxy stands out from the noise, for all but numbers 42, 55, 56 and 57. The typical score is 18.1, against 14.9 for the first set and 17.2 for the nine you picked. I didn't use it as a strict cut: 46, 59 and 60 score below all nine of your picks, and I kept them for their shapes.</p>
+<p><b>Artifact checks.</b> Straight thin lines are star spikes. I compared the filters side by side only for the four strangest objects with more than one filter: 41, 62, 63 and 79. Leftover glow from earlier exposures was not checked. Tiny gaps of missing pixels were filled from their neighbours; the worst is 65, at 0.1% of the picture.</p>
+<p><b>Limits.</b> Small coloured rings right around bright centres are not real: each filter blurs light by a different amount. Brightness is compressed and colours are exaggerated, so these are for looking, not measuring. For 42, 56 and 57 I also joined several tiles and levelled the sky between them.</p>
+<p><b>Data.</b> Roman programs 1012, 1020, 1023, 1060, 1061, 1062, 1084 and 1089 from the MAST archive. Blue is the shortest wavelength and red the longest, but the filters differ from field to field, so don't compare colours between galaxies. Published facts: <a href="https://ned.ipac.caltech.edu/">NED</a>, <a href="https://arxiv.org/abs/1111.0028">ring galaxies from off-centre collisions</a>, <a href="https://arxiv.org/abs/1606.04120">the distance to M51</a>, <a href="https://arxiv.org/abs/0807.3955">the distance to the Antennae</a> and <a href="https://www.esa.int/media/ngc-1433-miri-image">ESA on NGC 1433</a>.</p></footer>
+<script>{
+const C=/*C*/[],$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const LEAD={'Face-on rings':'You asked for more of these. Rings form in two ways: a turning bar gathers gas and stars into one, or another galaxy hits the disk and sends out a ripple. Number 41 looks like the second kind.',Interacting:'Galaxies pulling on each other, from a first pass to a nearly finished merger.',Spirals:'Mostly calm, face-on disks with crisp arms.',Blades:'Thin disks seen edge-on, like the blade and the needle you picked before.','Lenses and line-ups':'Two possible gravitational lenses, both unconfirmed, and one pair that only looks like a collision.'};
+const S=[...new Set(C.map(c=>c.sec))],id=s=>s.toLowerCase().replace(/ /g,'-');
+let picks=new Set;try{picks=new Set(JSON.parse(localStorage.getItem('picks2')||'[]'))}catch{}
+const swapped=new Set;let by=false;
+const pic=(c,alt)=>`<button class="pic" data-k="${c.i}" aria-label="Swap colours for ${E(c.name)}"><img loading="lazy" alt="${E(alt)}"></button>`;
+$('links').innerHTML=S.map(s=>`<a href="#${id(s)}">${s}</a>`).join('');
+$('g').innerHTML=S.map(s=>`<section id="${id(s)}"><h2>${s}</h2><p class="lead">${LEAD[s]}</p><div class="g">${C.filter(c=>c.sec==s).map(c=>`<article>${pic(c,c.seen)}
+<div class="row"><h3>${c.i}. ${E(c.name)}</h3><button class="fav" data-k="${c.i}" aria-label="Pick ${E(c.name)}"></button></div>
+<p><b>Seen:</b> ${E(c.seen)}</p><p><b>Interpretation:</b> ${E(c.guess)}</p>${c.src.length?`<p><b>Sourced:</b> ${c.src.map(E).join(' ')}</p>`:''}${c.warn?`<p class="warn">${E(c.warn)}</p>`:''}
+<small>${E(c.field)}. Picture ${c.w}″ wide. RA ${c.ra}, Dec ${c.dec}.</small></article>`).join('')}</div></section>`).join('');
+const draw=()=>{for(const b of document.querySelectorAll('.pic')){const k=b.dataset.k;b.firstElementChild.src=k+(by!==swapped.has(k)?'-blueyellow.jpg':'-standard.jpg')}
+for(const b of document.querySelectorAll('.fav')){const on=picks.has(b.dataset.k);b.setAttribute('aria-pressed',on);b.textContent=on?'♥ Picked':'♡ Pick'}
+$('n').textContent=picks.size;$('std').setAttribute('aria-pressed',!by);$('by').setAttribute('aria-pressed',by)};
+$('std').onclick=()=>{by=false;swapped.clear();draw()};$('by').onclick=()=>{by=true;swapped.clear();draw()};
+document.body.addEventListener('click',e=>{const b=e.target.closest('.pic,.fav');if(!b)return;const k=b.dataset.k,s=b.className=='fav'?picks:swapped;s.has(k)?s.delete(k):s.add(k);
+try{localStorage.setItem('picks2',JSON.stringify([...picks]))}catch{}draw()});
+$('copy').onclick=async()=>{const t=picks.size?'My favourites from the second set: '+C.filter(c=>picks.has(c.i)).map(c=>c.i+' '+c.name).join(', '):'';
+if(!t){$('msg').textContent='Pick some first.';return}
+try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it in the chat.'}catch{$('box').hidden=false;$('out').value=t;$('out').select();$('msg').textContent='Copy the text below.'}};
+draw()}</script></body></html>

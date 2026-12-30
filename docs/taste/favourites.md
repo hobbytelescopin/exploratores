@@ -46,6 +46,7 @@ A is the ringed disk, B the edge-on disk, C a small blue galaxy to the lower lef
 
 | Object | Category | Field | RA, Dec |
 |---|---|---|---|
+| M3, The question mark | Mergers | Abell 3128 field | 52.8160, -52.5815 |
 | O1, The tadpole | Oddballs | Abell 3128 field | 52.5639, -52.7535 |
 | O3, The comet | Oddballs | Abell 3128 field | 52.8630, -52.9423 |
 | O6, The archer's bow | Oddballs | Euclid Deep Field South | 59.2135, -49.4345 |
@@ -57,9 +58,15 @@ A is the ringed disk, B the edge-on disk, C a small blue galaxy to the lower lef
 
 **The owner's reason, for the whole set:** "I think the most standout ones are the ones that are clearly visible, which disqualified a lot of them. Those with a lot in the surrounding environment or background area are less stunning."
 
-- **Picked by category:** 4 of 10 oddballs, 4 of 5 rings and jellyfish. No mergers, lenses or ghostly galaxies.
-- **Not picked:** M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, O2, O4, O5, O7, O8, O10, R1, G1, G2, G3, G4, G5. This is not a dislike: the owner praised the set as a whole, and gave visibility and busy surroundings as the reasons.
+- **Picked by category:** 4 of 10 oddballs, 4 of 5 rings and jellyfish, 1 of 10 mergers. No lenses or ghostly galaxies. M3 was added a little later: "M3 should have been a pick as well."
+- **Not picked:** M1, M2, M4, M5, M6, M7, M8, M9, M10, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, O2, O4, O5, O7, O8, O10, R1, G1, G2, G3, G4, G5. This is not a dislike: the owner praised the set as a whole, and gave visibility and busy surroundings as the reasons.
 - **Claude's reading, not confirmed by the owner:** one crisp main subject, one bold readable shape, and a dark, quiet background.
-- **Still open:** the definition of "oddball". The four picked are a start: O1, O3, O6 and O9.
+- **Oddball, first definition, agreed by the owner:** a galaxy whose clear, striking shape doesn't look like a normal spiral or oval.
+- **What the owner asked for next:** 40 more galaxies in any category, "with a rigorous emphasis on clarity", and "more rings that are face-on! They're so cool."
+- **Does a number predict the picks?** Partly. See `analysis/taste/README.md`.
 
 **A caution for scoring.** These picks measure how stunning a picture is, not how interesting or certain the object is. The clearest gravitational lenses (L1 to L3) were not picked. Beauty and scientific interest probably need separate scores.
+
+## Third set: forty clear galaxies
+
+*Waiting for the owner's picks (2026-12-30).* The page is [here](https://claude.ai/artifact/1YrnGvrLn3jUqFPZMcFacR), numbered 41 to 80; scripts are in `analysis/clear40/`.

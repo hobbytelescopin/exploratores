@@ -4,6 +4,14 @@ Newest first. Each entry: date, decision, reason, and anything still open.
 
 ## 2026-12-30
 
+### First definition of "oddball"
+- **Decision (owner):** a galaxy whose clear, striking shape doesn't look like a normal spiral or oval.
+- **Reason:** it fits the oddballs the owner picked. It is a first version, to be refined with more picks.
+
+### Use crispness to filter, not to choose
+- **Decision (Claude, for the owner to review):** how far a galaxy stands out from the noise may filter candidates. The "clutter" number is dropped as it stands.
+- **Reason:** crispness came close to, but missed, the pass mark set in advance (0.72 against 0.75). Clutter pointed the wrong way. See `analysis/taste/README.md`.
+
 ### Take tile lists from MAST, never from the S3 bucket alone
 - **Decision (Claude, for the owner to review):** a tile is used only if MAST lists it.
 - **Reason:** the bucket still holds unlisted tiles. The one we compared was an older calibration on a mirrored grid. See `docs/roman-data-notes.md`.

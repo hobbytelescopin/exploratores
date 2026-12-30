@@ -116,3 +116,13 @@ The first answer was reassuring. The fix we built reads the archive's own record
 **Two perfect mergers that weren't.** Two of the prettiest pairs had published distances that put one galaxy far behind the other. A picture alone can't tell a collision from a line-up.
 
 **Simple searches struggle.** A search for blue arcs mostly returned spirals and stars. The eye still did most of the choosing, which is what the scoring step has to improve on.
+
+## December 30: forty clear ones
+
+**Question: can a number stand in for taste?** We wrote down two numbers and a pass mark before looking. "Stands out from the noise" nearly passed. "Quiet surroundings", which sounded obvious, pointed the wrong way.
+
+**Turning point: let the catalogs do the walking.** Instead of scrolling through maps, we asked Roman's own catalogs for every large galaxy in nine programs, cut out about 4,200, and ranked them by how much a smooth oval fails to explain them. Rings, bars and wrecks floated to the top.
+
+**Hiding in plain sight.** M51, the Antennae and NGC 1433 were already public. Behind the Antennae sat a small bonus: two spirals joined by an S-shaped stream.
+
+**Best surprises.** An empty ring with its core knocked to one side, and a stack of thin arcs that looks like a gravitational lens. Neither is confirmed.

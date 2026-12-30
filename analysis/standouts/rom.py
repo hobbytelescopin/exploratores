@@ -13,7 +13,10 @@ def keys(prog,filt,sub=None):
 def load(key,arrays=("data",)):
     import roman_datamodels as rdm
 
-    f=fsspec.open(B+key,block_size=8<<20,cache_type="readahead").open()
+    url=B+key
+    if key.startswith("mast:"):  # listed by MAST but not in the public bucket yet
+        n=key[5:]; r=requests.get("https://mast.stsci.edu/search/roman/api/v0.1/retrieve_product",params={"product_name":f"{n}/{n}_coadd.asdf"},headers={"Range":"bytes=0-9"},timeout=60); r.raise_for_status(); url=r.url
+    f=fsspec.open(url,block_size=16<<20,cache_type="readahead").open()
     m=rdm.open(asdf.open(f,lazy_load=True,memmap=False))
     w=dict(m.meta.wcsinfo); out=[np.array(m[a]) for a in arrays]
     f.close(); return w,out
@@ -27,3 +30,7 @@ _keys0=keys
 def keys(prog,filt,sub=None):
     """Only tiles the MAST search lists. The bucket also holds superseded ones on a mirrored grid."""
     return [k for k in _keys0(prog,filt,sub) if k.split('/')[-1][:-11] in mast(prog)]
+def mast_keys(prog,filt,sub):
+    """Mosaics that MAST lists as public but the bucket lacks."""
+    have={k.split('/')[-1][:-11] for k in _keys0(prog,filt)}
+    return ["mast:"+str(n) for n in sorted(mast(prog)) if str(n).endswith("_"+filt) and re.search(sub,str(n)+"_") and n not in have]

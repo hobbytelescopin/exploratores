@@ -135,3 +135,21 @@ def edge_overlap(feature: np.ndarray, edges: np.ndarray) -> tuple[float, float]:
     if not feature.any():
         raise ValueError("The feature mask is empty")
     return float(edges[feature].mean()), float(edges.mean())
+
+
+def looks_like_bright_star(stamp: np.ndarray, peak_limit: float = 500.0) -> bool:
+    """Is this bright, compact object probably a saturated star posing as a galaxy?
+
+    ``stamp`` is a small F158 image (about 4 arcsec across, MJy/sr) centred on
+    the object. Bright stars either overload the detector, which leaves pixels
+    without data in the core, or reach a peak far above any galaxy's.
+
+    Checked by eye on the 60 brightest objects around Fornax A: all 10 stars
+    caught, none of the 50 galaxies. The limit was chosen on those same 60 (highest
+    galaxy peak 119, lowest star peak 1089), so it is untested elsewhere. A
+    galaxy with missing pixels in its core for another reason would be misjudged.
+    """
+    if np.isnan(stamp).all():
+        raise ValueError("The stamp has no data")
+    middle = tuple(slice(n // 3, n - n // 3) for n in stamp.shape)
+    return bool(np.isnan(stamp[middle]).any() or np.nanmax(stamp) > peak_limit)

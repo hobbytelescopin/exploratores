@@ -2,6 +2,22 @@
 
 Newest first. One entry per session. (The 2026-12-18 setup session has no entry; see `docs/decisions.md` for what it did.)
 
+## 2026-12-30 (first cloud session: the gallery)
+
+**Goal:** check the cloud handoff, then take about 20 galaxies from catalog to gallery.
+
+**Outcome:** done, waiting for the owner's favourites.
+
+**Start here next time:**
+1. Record the owner's favourites, with reasons, in `docs/taste/`. They start the gold test set.
+2. Look at galaxy 10 in a wider frame (a possible companion) and cross-match the interacting candidates: 7, 13, 17, 18, 19 and 20.
+3. Merge the false-alarm checks (`stars.py`, `persistence.py`), built in a separate thread and already run on the 20. Then find the cause of the streaks on 2 and 20.
+
+**Summary:**
+- The repo installs and runs in the cloud. The archive needed `mast.stsci.edu` allowed. 4 of 5 network tests pass. `test_find_fornax_f158_mosaics` fails there because looking up a galaxy by *name* uses another server, `mastresolver.stsci.edu`. Coordinates work.
+- We joined catalog pieces of the same galaxy, removed stars, cut out 20 galaxies in three filters and made each picture in two colour versions.
+- New code: `colour.py`, and `looks_like_bright_star` in `artifacts.py`, both with tests. How artifacts affected each galaxy: `docs/gallery-rollup.md`.
+
 ## 2026-12-22 to 23 (third session: from cutouts to the wide map)
 
 ### Start here next time

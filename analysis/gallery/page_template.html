@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Twenty Roman galaxies</title>
+<meta name="claude:search" content="A picture gallery of 20 galaxies near Fornax A, cut from public Roman Space Telescope images. Each has a standard and a blue-yellow colour picture, a short description, and quality warnings. Tap hearts to choose favourites and copy the list. Dark page with large square images.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:#0b0b0d;color:#f1efe9;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding:28px max(4vw,16px)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800}
+header p,footer p{max-width:66ch;margin:0 0 10px;color:#cfccc4}
+nav{position:sticky;top:0;z-index:2;background:#0b0b0d;border-bottom:1px solid #34343a}
+nav div{max-width:1240px;margin:auto;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #5b5b63;background:#1b1b20;color:#f1efe9;cursor:pointer}
+button[aria-pressed=true]{background:#ffd84a;color:#141414;border-color:#ffd84a}
+button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:36px 24px}
+article h2{font-size:21px;margin:0;line-height:1.2}
+.pic{position:relative;padding:0;border:0;border-radius:4px;display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#000}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pic img+img{position:absolute;right:8px;bottom:8px;width:27%;height:27%;border:2px solid #f1efe9;border-radius:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 4px}
+article p{margin:6px 0}
+article small{font-size:14px;color:#b7b4ac;display:block}
+article ul{margin:8px 0 0;padding:8px 12px 8px 28px;background:#1f1e18;border-radius:6px;font-size:14.5px}
+#out{width:100%;min-height:44px;font:16px Figtree,sans-serif;background:#1b1b20;color:#f1efe9;border:1px solid #5b5b63;border-radius:8px;padding:10px}
+</style></head><body>
+<header><h1>Twenty Roman galaxies</h1>
+<p>All 20 lie near Fornax A in public images from the Roman Space Telescope. They were picked by eye, for variety, from the 60 brightest objects on the shortlist. Which ones do you like, and why?</p>
+<p>Blue marks relatively more short-wavelength light, yellow and red relatively more long-wavelength light. Tap a picture to swap it with its blue-yellow version, which never needs red told apart from green.</p></header>
+<nav><div><button id="std" aria-pressed="true">Standard</button><button id="by" aria-pressed="false">Blue-yellow</button><button id="copy">Copy my picks (<span id="n">0</span>)</button><span id="msg" role="status"></span></div><div id="box" hidden><textarea id="out" readonly rows="2" aria-label="Your picks"></textarea></div></nav>
+<main id="g"></main>
+<footer><h2>How to read this</h2>
+<p><b>Seen</b> is what the picture shows, described by eye. <b>Interpretation</b> is a guess that nobody has checked. None of it comes from a published source, and none of these galaxies has been looked up in other catalogs yet.</p>
+<p><b>Known limits.</b> Small coloured rings around bright centres are probably not real: each filter blurs light by a different amount, and the pictures don't correct for that. Star spikes were predicted only for the 28 brightest, saturated stars in the field. Leftover glow from their earlier exposures (persistence) is not predicted to fall on any of these galaxies, but stars outside the searched area were not checked. Brightness is compressed and colours are exaggerated, so use these for looking and not for measuring.</p>
+<p>Filters: F062 (0.62 µm) is blue, F158 (1.58 µm) is green, F213 (2.13 µm) is red. In the blue-yellow version, F158 and F213 together are yellow. The F062−F158 colour is in magnitudes: bigger means relatively less short-wavelength light. Data: Roman program 1060, from the MAST archive.</p></footer>
+<script>{
+const C=/*CARDS*/[],$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let picks=new Set;try{picks=new Set(JSON.parse(localStorage.getItem('picks')||'[]'))}catch{}
+const src=(k,by)=>String(k).padStart(2,'0')+(by?'-blueyellow.jpg':'-standard.jpg');
+const swapped=new Set;let by=false;
+$('g').innerHTML=C.map(c=>`<article id="g${c.k}"><button class="pic" data-k="${c.k}" aria-label="Swap colours for ${E(c.name)}"><img loading="lazy" alt="${E(c.seen)}"><img loading="lazy" alt=""></button>
+<div class="row"><h2>${c.k}. ${E(c.name)}</h2><button class="fav" data-k="${c.k}" aria-label="Favourite ${E(c.name)}"></button></div>
+<p><b>Seen:</b> ${E(c.seen)}</p><p><b>Interpretation:</b> ${E(c.guess)}</p>
+${c.flags.length?`<ul>${c.flags.map(f=>`<li>${E(f)}</li>`).join('')}</ul>`:''}
+<small>Picture ${c.width}″ wide. RA ${c.ra}, Dec ${c.dec}. F062−F158: ${c.colour}</small></article>`).join('');
+const draw=()=>{for(const b of document.querySelectorAll('.pic')){const k=+b.dataset.k,v=by!==swapped.has(k),[a,i]=b.children;a.src=src(k,v);i.src=src(k,!v)}
+for(const b of document.querySelectorAll('.fav')){const on=picks.has(+b.dataset.k);b.setAttribute('aria-pressed',on);b.textContent=on?'♥ Picked':'♡ Pick'}
+$('n').textContent=picks.size;$('std').setAttribute('aria-pressed',!by);$('by').setAttribute('aria-pressed',by)};
+$('std').onclick=()=>{by=false;swapped.clear();draw()};$('by').onclick=()=>{by=true;swapped.clear();draw()};
+$('g').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,s=b.className=='fav'?picks:swapped;s.has(k)?s.delete(k):s.add(k);
+try{localStorage.setItem('picks',JSON.stringify([...picks]))}catch{}draw()};
+$('copy').onclick=async()=>{const t=picks.size?'My favourites: '+C.filter(c=>picks.has(c.k)).map(c=>c.k+' '+c.name).join(', '):'';
+if(!t){$('msg').textContent='Pick some first.';return}
+try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it in the chat.'}catch{$('box').hidden=false;$('out').value=t;$('out').select();$('msg').textContent='Copy the text below.'}};
+draw()}</script></body></html>

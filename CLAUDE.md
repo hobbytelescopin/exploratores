@@ -52,7 +52,7 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 | Place | Use it for | Limits |
 |---|---|---|
 | **PC** (Windows, no WSL; i5-9600K, 32 GB, Radeon RX 9070 XT) | Development; jobs streaming up to about 15 GB | Avoid CUDA-only tools |
-| **Claude Code cloud** (Linux) | Development, tests, docs, small data jobs | Starts from a fresh clone, so `data/` is empty and unpushed work is lost. Allow `mast.stsci.edu` and `releases.astral.sh` in the environment's network settings. Not yet tried. |
+| **Claude Code cloud** (Linux) | Development, tests, docs, small data jobs | Starts from a fresh clone, so `data/` is empty and unpushed work is lost. Allow `mast.stsci.edu` and `releases.astral.sh` in the environment's network settings. First used 2026-12-30; looking up a target by name fails there, so use coordinates. |
 | **Roman Research Nexus** (Linux, next to the archive) | Bigger jobs: L2 exposures, whole fields | The owner logs in and pastes a command; Claude can't reach it. Use `PYTHONPATH=src python -m ...`; nothing needs installing. |
 
 - **No secrets are needed.** Roman data is public. A Claude API key will be needed later, for AI review; never put it in the repo.
@@ -67,11 +67,11 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 | Find and stream tiles (`access.py`) | Working, tested, also run in the Nexus |
 | Cutouts across tiles (`cutouts.py`) | Working, tested; carries quality flags |
 | Tile-seam correction (`background.py`) | Working, tested; off by default |
-| Artifacts (`artifacts.py`) | Detector edges only. **Missing:** star spikes, saturation, persistence |
+| Artifacts (`artifacts.py`) | Detector edges, and a first check for bright stars. **Missing:** star spikes, streaks, persistence |
 | Quality history (`qc.py`) | Working; one baseline so far, calibration 1.2.0 |
 | Wide maps (`wide.py`) | Working; an older version ran in the Nexus. The zip bundle has only been tested locally. |
-| Colour images | Teaching notebook only; no `colour.py` |
-| Picking galaxies from catalogs | First rule tried, not in the pipeline (`analysis/fornax_a/05_...`) |
+| Colour images (`colour.py`) | Working, tested; filters are not blur-matched |
+| Picking galaxies from catalogs | Working scripts, not in the pipeline (`analysis/gallery/`) |
 | Scoring, cross-match, AI review, digest | Not started |
 
 ## Current phase
@@ -81,11 +81,10 @@ Everything downloaded or generated goes in `data/` and `outputs/`, which Git ign
 **Two tracks share the pipeline:** *discovery* (unusual or interacting galaxies, high bar for claims) and *gallery* (beautiful galaxies, known or not, no claim of discovery).
 
 **Next steps, in order** (detail in `docs/session-log.md`):
-1. Pick about 20 galaxies from the 580 candidates. This needs a fix for big galaxies split into pieces, and a check for stars posing as galaxies.
-2. Make standard and blue-yellow colour cutouts of each, with quality flags.
-3. Build a one-page gallery. The owner's favourites start the taste set and the gold test set.
-4. Roll up how slopes, edges and other artifacts affected each galaxy.
-5. Prepare for Phase 2, the High Latitude Time Domain Survey deep fields (data from January 7, 2027).
+1. Record the owner's favourites from the first gallery. They start the taste set and the gold test set.
+2. Cross-match the interacting candidates, and check them in wider frames.
+3. Merge the false-alarm checks (star spikes, persistence), and find the cause of the streaks on gallery galaxies 2 and 20.
+4. Prepare for Phase 2, the High Latitude Time Domain Survey deep fields (data from January 7, 2027).
 
 ## Key decisions
 
@@ -116,6 +115,7 @@ The long-term goal is to run the pipeline in parallel: plain Python workers spli
 ```
 .claude/skills/        session-start and session-end
 analysis/fornax_a/     working scripts behind the M2 results (not tested pipeline code)
+analysis/gallery/      working scripts behind the 20-galaxy gallery
 docs/
   session-log.md       START HERE: next steps, then what each session did
   decisions.md         every decision, with reasons

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, reason, and anything still open.
 
+## 2026-12-30
+
+### Gallery pictures share one set of filter weights
+- **Decision (Claude, for the owner to review):** each filter is scaled so the typical galaxy of the 20 looks grey, and the same weights are used for all of them. The weights are measured each run, not stored.
+- **Reason:** colours can then be compared between galaxies. Scaling each galaxy on its own would hide that.
+
 ## 2026-12-27
 
 ### Continue the project in Claude Code cloud sessions

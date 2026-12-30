@@ -61,3 +61,19 @@ def test_history_skips_repeats_and_keeps_new_versions(tmp_path):
     assert not append_record(path, first)
     assert append_record(path, {**first, "calibration": "1.3.0", "edge_jump": 0.0004})
     assert len(path.read_text().splitlines()) == 3
+
+
+def test_bright_star_check():
+    from exploratores.artifacts import looks_like_bright_star
+    galaxy = np.full((73, 73), 100.0)
+    assert not looks_like_bright_star(galaxy)
+    galaxy[0, 0] = np.nan  # missing data at the rim says nothing about the core
+    assert not looks_like_bright_star(galaxy)
+    hole = galaxy.copy()
+    hole[36, 36] = np.nan
+    assert looks_like_bright_star(hole)
+    peak = galaxy.copy()
+    peak[36, 36] = 2000
+    assert looks_like_bright_star(peak)
+    with pytest.raises(ValueError):
+        looks_like_bright_star(np.full((5, 5), np.nan))
